@@ -809,6 +809,11 @@ function displayCompletedAsteroidMission() {
     "asteroidProgressFill"
   ).style.width = "100%";
 
+  // Reveal the post-mission transmission button.
+  document.getElementById(
+    "asteroidMissionContinue"
+  ).hidden = false;
+
   console.log("Completed asteroid mission interface displayed.");
 }
 function advanceAsteroidQuestion() {
@@ -843,6 +848,11 @@ if (nextIndex === -1) {
   return;
 }
 
+     // Keep the completion button hidden during active missions.
+  document.getElementById(
+    "asteroidMissionContinue"
+  ).hidden = true;
+   
   // Restore all four asteroid targets.
   asteroidAnswerButtons.forEach(button => {
     button.style.visibility = "visible";
@@ -6862,6 +6872,90 @@ window.scrollTo(0, 0);
   });
 }
 
+   
+// ==========================================
+// DAY 2 — POST-ASTEROID TRANSMISSIONS
+// ==========================================
+
+function openPostAsteroidTransmission(screenId) {
+
+  if (!day2ResearchRecord) return;
+
+  const pathway = day2ResearchRecord.studentPathway;
+
+  const allowedScreens = {
+    B: ["quibPostAsteroidB"],
+    C: ["quibPostAsteroidC", "duxIntroductionScreen"]
+  };
+
+  // Prevent researchers from entering the wrong pathway.
+  if (!allowedScreens[pathway]?.includes(screenId)) {
+    return;
+  }
+
+  const transmissionNames = {
+    quibPostAsteroidB: "quibPostAsteroidBName",
+    quibPostAsteroidC: "quibPostAsteroidCName",
+    duxIntroductionScreen: "duxIntroductionName"
+  };
+
+  // Personalize the transmission.
+  document.getElementById(
+    transmissionNames[screenId]
+  ).textContent = day2ResearchRecord.researcher.name;
+
+  // Hide the cockpit and other post-mission screens.
+  [
+    "asteroidDefenseScreen",
+    "quibPostAsteroidB",
+    "quibPostAsteroidC",
+    "duxIntroductionScreen"
+  ].forEach(id => {
+    document.getElementById(id).hidden = true;
+  });
+
+  // Open and save the requested transmission.
+  document.getElementById(screenId).hidden = false;
+
+  saveDay2Location(screenId);
+
+  window.scrollTo(0, 0);
+}
+
+
+// Receive Archivist Quib's post-mission transmission.
+
+document.getElementById(
+  "asteroidMissionContinue"
+).addEventListener("click", () => {
+
+  if (!day2ResearchRecord) return;
+
+  const pathway = day2ResearchRecord.studentPathway;
+
+  if (pathway === "B") {
+
+    openPostAsteroidTransmission("quibPostAsteroidB");
+
+  } else if (pathway === "C") {
+
+    openPostAsteroidTransmission("quibPostAsteroidC");
+
+  }
+
+});
+
+
+// Student C — Meet Dux.
+
+document.getElementById(
+  "quibPostAsteroidCContinue"
+).addEventListener("click", () => {
+
+  openPostAsteroidTransmission("duxIntroductionScreen");
+
+});
+
 // ==========================================
 // DAY 2 — ARCHIVE REVIEW ROUTING CHECK
 // ==========================================
@@ -7178,6 +7272,29 @@ if (
   return;
 }
 
+     // Resume a post-asteroid transmission.
+
+if (
+  (
+    savedScreen === "quibPostAsteroidB" &&
+    day2ResearchRecord.studentPathway === "B"
+  ) ||
+  (
+    [
+      "quibPostAsteroidC",
+      "duxIntroductionScreen"
+    ].includes(savedScreen) &&
+    day2ResearchRecord.studentPathway === "C"
+  )
+) {
+
+  openPostAsteroidTransmission(savedScreen);
+
+  console.log("Day 2 location restored:", savedScreen);
+
+  return;
+}
+     
 // Resume the Asteroid Defense mission.
 if (savedScreen === "asteroidDefenseScreen") {
 
