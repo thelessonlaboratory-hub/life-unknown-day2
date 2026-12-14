@@ -4171,12 +4171,18 @@ margin-left: 20px;
   display: none;
 }
 
+
 /* ========================================
-   DAY 2 — QUIB POST-ARCHIVE TRANSMISSIONS
+   DAY 2 — QUIB AND DUX TRANSMISSIONS
    ======================================== */
 
-#quibSuccessScreen .transmission-layout,
-#quibAsteroidScreen .transmission-layout {
+:is(
+  #quibSuccessScreen,
+  #quibAsteroidScreen,
+  #quibPostAsteroidB,
+  #quibPostAsteroidC,
+  #duxIntroductionScreen
+) .transmission-layout {
   width: 100%;
   max-width: 760px;
   min-width: 0;
@@ -4188,30 +4194,50 @@ margin-left: 20px;
   box-shadow: 0 0 45px rgba(39, 151, 223, 0.2);
 }
 
-#quibSuccessScreen .transmission-portrait,
-#quibAsteroidScreen .transmission-portrait {
+:is(
+  #quibSuccessScreen,
+  #quibAsteroidScreen,
+  #quibPostAsteroidB,
+  #quibPostAsteroidC,
+  #duxIntroductionScreen
+) .transmission-portrait {
   margin-bottom: 24px;
   overflow: hidden;
   border-radius: 16px;
   background: #101e30;
 }
 
-#quibSuccessScreen .transmission-portrait img,
-#quibAsteroidScreen .transmission-portrait img {
+:is(
+  #quibSuccessScreen,
+  #quibAsteroidScreen,
+  #quibPostAsteroidB,
+  #quibPostAsteroidC,
+  #duxIntroductionScreen
+) .transmission-portrait img {
   display: block;
   width: 100%;
   max-height: 360px;
   object-fit: contain;
 }
 
-#quibSuccessScreen .transmission-content,
-#quibAsteroidScreen .transmission-content {
+:is(
+  #quibSuccessScreen,
+  #quibAsteroidScreen,
+  #quibPostAsteroidB,
+  #quibPostAsteroidC,
+  #duxIntroductionScreen
+) .transmission-content {
   min-width: 0;
   overflow-wrap: break-word;
 }
 
-#quibSuccessScreen .transmission-label,
-#quibAsteroidScreen .transmission-label {
+:is(
+  #quibSuccessScreen,
+  #quibAsteroidScreen,
+  #quibPostAsteroidB,
+  #quibPostAsteroidC,
+  #duxIntroductionScreen
+) .transmission-label {
   margin-bottom: 20px;
   color: #8de7ff;
   font-size: 12px;
@@ -4221,11 +4247,49 @@ margin-left: 20px;
 }
 
 @media (max-width: 600px) {
-  #quibSuccessScreen .transmission-layout,
-  #quibAsteroidScreen .transmission-layout {
+  :is(
+    #quibSuccessScreen,
+    #quibAsteroidScreen,
+    #quibPostAsteroidB,
+    #quibPostAsteroidC,
+    #duxIntroductionScreen
+  ) .transmission-layout {
     padding: 22px 20px;
   }
 }
+
+/* ========================================
+   ASTEROID MISSION — COMPLETION BUTTON
+   ======================================== */
+
+.asteroid-mission-continue[hidden] {
+  display: none !important;
+}
+
+.asteroid-mission-continue {
+  width: 100%;
+  max-width: 340px;
+  padding: 8px 12px;
+  border: 1px solid #87e9ff;
+  border-radius: 7px;
+  background: linear-gradient(135deg, #37c6e8, #1678b8);
+  color: #ffffff;
+  font-size: clamp(9px, 0.95vw, 14px);
+  font-weight: bold;
+  letter-spacing: 0.7px;
+  cursor: pointer;
+  transition: filter 0.2s;
+}
+
+.asteroid-mission-continue:hover {
+  filter: brightness(1.2);
+}
+
+.asteroid-mission-continue:focus-visible {
+  outline: 3px solid #ffffff;
+  outline-offset: 3px;
+}
+
 /* ========================================
    DAY 2 — ASTEROID DEFENSE COCKPIT
    ======================================== */
