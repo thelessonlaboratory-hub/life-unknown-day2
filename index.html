@@ -1978,6 +1978,219 @@
 
 </section>
 
+	
+<!-- ========================================
+     DAY 2 — POST-ASTEROID TRANSMISSION: B
+     ======================================== -->
+
+<section id="quibPostAsteroidB"
+         class="transmission-screen"
+         hidden>
+
+  <div class="transmission-layout">
+
+    <div class="transmission-portrait">
+      <img
+        src="assets/archivist-quib-success.png"
+        alt="Archivist Quib celebrating the restoration of the Earth research records."
+      >
+    </div>
+
+    <div class="transmission-content">
+
+      <div class="transmission-label">
+        ARCHIVIST QUIB — INCOMING TRANSMISSION
+      </div>
+
+      <div class="transmission-message">
+
+        <p>
+          Wonderful work,
+          <span id="quibPostAsteroidBName"></span>!
+        </p>
+
+        <p>
+          Not only have you successfully defended our
+          research vessel, but the scientific targeting
+          computer has provided me with the additional
+          information I needed to verify our recovered
+          Earth research files!
+        </p>
+
+        <p>
+          I'll return these records to the scientific
+          archives immediately.
+        </p>
+
+        <p>
+          Dr. Xyla and Dr. Kaelo have finished preparing
+          the laboratory for the next portion of our
+          investigation of Lathonerth, and are waiting
+          for you in order to proceed!
+        </p>
+
+        <p>
+          Thank you for your assistance, and good luck
+          with this mission!
+        </p>
+
+      </div>
+
+      <button id="quibPostAsteroidBContinue"
+              class="transmission-button"
+              type="button">
+        PROCEED TO LATHONERTH INVESTIGATION →
+      </button>
+
+    </div>
+
+  </div>
+
+</section>
+
+
+<!-- ========================================
+     DAY 2 — POST-ASTEROID TRANSMISSION: C
+     ======================================== -->
+
+<section id="quibPostAsteroidC"
+         class="transmission-screen"
+         hidden>
+
+  <div class="transmission-layout">
+
+    <div class="transmission-portrait">
+      <img
+        src="assets/quib-dux.png"
+        alt="Archivist Quib celebrating the ship's restoration and introducing Dux."
+      >
+    </div>
+
+    <div class="transmission-content">
+
+      <div class="transmission-label">
+        ARCHIVIST QUIB — INCOMING TRANSMISSION
+      </div>
+
+      <div class="transmission-message">
+
+        <p>
+          Wonderful work,
+          <span id="quibPostAsteroidCName"></span>!
+        </p>
+
+        <p>
+          Thanks to your efforts, our research vessel
+          is safe and all of our ship's systems are
+          operational again!
+        </p>
+
+        <p>
+          While you were defending the ship, I received
+          word that Dr. Xyla and Dr. Kaelo have finished
+          preparing the laboratory for the next portion
+          of our investigation of Lathonerth.
+        </p>
+
+        <p>
+          I've arranged for one of our expedition's
+          scientists to join you during this
+          investigation. I think you'll make an
+          excellent research team!
+        </p>
+
+        <p>
+          Thank you for your assistance, and good luck
+          with this mission!
+        </p>
+
+      </div>
+
+      <button id="quibPostAsteroidCContinue"
+              class="transmission-button"
+              type="button">
+        MEET YOUR RESEARCH PARTNER →
+      </button>
+
+    </div>
+
+  </div>
+
+</section>
+
+
+<!-- ========================================
+     DAY 2 — DUX RESEARCH PARTNER INTRODUCTION
+     ======================================== -->
+
+<section id="duxIntroductionScreen"
+         class="transmission-screen"
+         hidden>
+
+  <div class="transmission-layout">
+
+    <div class="transmission-portrait">
+      <img
+        src="assets/dux-intro.png"
+        alt="Junior Research Scientist Dux welcoming the researcher to the laboratory."
+      >
+    </div>
+
+    <div class="transmission-content">
+
+      <div class="transmission-label">
+        JUNIOR RESEARCH SCIENTIST DUX
+      </div>
+
+      <div class="transmission-message">
+
+        <p>
+          Hi, <span id="duxIntroductionName"></span>!
+        </p>
+
+        <p>
+          I'm Dux, a junior research scientist aboard
+          this expedition. I've been studying biology
+          for years, but this is my first interplanetary
+          research mission.
+        </p>
+
+        <p>
+          I've heard about the incredible organisms
+          you and Dr. Xyla and Dr. Kaelo have been
+          investigating on Lathonerth. I can't wait
+          to get started!
+        </p>
+
+        <p>
+          Archivist Quib told me that I'd be working
+          alongside you for the next portion of the
+          investigation. I'm really excited to have
+          the opportunity to work with an experienced
+          biologist.
+        </p>
+
+        <p>
+          I'll keep my research tablet handy so that
+          we can share observations and ideas as we work.
+        </p>
+
+        <p>Ready when you are!</p>
+
+      </div>
+
+      <button id="duxIntroductionContinue"
+              class="transmission-button"
+              type="button">
+        PROCEED TO LATHONERTH INVESTIGATION →
+      </button>
+
+    </div>
+
+  </div>
+
+</section>
+
 <!-- DAY 2 — ASTEROID DEFENSE WORKSPACE -->
 <section id="asteroidDefenseScreen"
          class="asteroid-defense-screen"
@@ -2091,6 +2304,14 @@
     <div class="asteroid-console-instructions">
       SELECT AN ASTEROID TO FIRE
     </div>
+	  <button
+  id="asteroidMissionContinue"
+  class="asteroid-mission-continue"
+  type="button"
+  hidden
+>
+  RECEIVE ARCHIVIST TRANSMISSION →
+</button>
 
 
 <!-- Emergency feedback after an incorrect answer -->
