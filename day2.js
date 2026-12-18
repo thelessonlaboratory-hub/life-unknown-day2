@@ -156,6 +156,70 @@ function createDay2ResearchRecord(version, researcherName) {
 // DAY 2 — PERSISTENT SCREEN LOCATION
 // ==========================================
 
+/* ==========================================
+   DAY 2 — LATHONERTH INVESTIGATION ASSIGNMENT
+   ========================================== */
+
+const LATHONERTH_INVESTIGATION_IDS = [
+  "01",
+  "02",
+  "03",
+  "04",
+  "05"
+];
+
+function getOrCreateLathonerthInvestigation() {
+
+  if (!day2ResearchRecord) return null;
+
+  // Preserve an existing investigation.
+
+  if (
+    LATHONERTH_INVESTIGATION_IDS.includes(
+      day2ResearchRecord.lathonerth?.investigationId
+    )
+  ) {
+
+    console.log(
+      "Existing Lathonerth investigation restored:",
+      day2ResearchRecord.lathonerth.investigationId
+    );
+
+    return day2ResearchRecord.lathonerth;
+
+  }
+
+  // Randomly select one of the five investigations.
+
+  const investigationId =
+    LATHONERTH_INVESTIGATION_IDS[
+      Math.floor(
+        Math.random() *
+        LATHONERTH_INVESTIGATION_IDS.length
+      )
+    ];
+
+  // Establish the researcher's investigation record.
+
+  day2ResearchRecord.lathonerth = {
+
+    investigationId: investigationId,
+
+    introductionCompleted: false
+
+  };
+
+  saveDay2ResearchRecord();
+
+  console.log(
+    "New Lathonerth investigation assigned:",
+    investigationId
+  );
+
+  return day2ResearchRecord.lathonerth;
+
+}
+
 function saveDay2Location(screenId) {
   if (!day2ResearchRecord) return;
 
@@ -6956,6 +7020,88 @@ document.getElementById(
 
 });
 
+   
+/* ==========================================
+   DAY 2 — BEGIN LATHONERTH INVESTIGATION
+   ========================================== */
+
+function beginLathonerthInvestigation(
+  expectedPathway
+) {
+
+  if (!day2ResearchRecord) return;
+
+  // Ensure the researcher enters through
+  // their assigned student pathway.
+
+  if (
+    day2ResearchRecord.studentPathway !==
+    expectedPathway
+  ) {
+
+    console.warn(
+      "Lathonerth pathway mismatch."
+    );
+
+    return;
+
+  }
+
+  const investigation =
+    getOrCreateLathonerthInvestigation();
+
+  if (!investigation) return;
+
+  // Temporary diagnostic output.
+  // Introduction navigation will be added
+  // during the next development phase.
+
+  console.log(
+    "Lathonerth investigation ready:",
+    {
+      researcher:
+        day2ResearchRecord.researcher.name,
+
+      pathway:
+        day2ResearchRecord.studentPathway,
+
+      investigationId:
+        investigation.investigationId,
+
+      introductionCompleted:
+        investigation.introductionCompleted
+    }
+  );
+
+}
+
+const lathonerthEntryButtons = {
+
+  quibSuccessContinue: "A",
+
+  quibPostAsteroidBContinue: "B",
+
+  duxIntroductionContinue: "C"
+
+};
+
+Object.entries(lathonerthEntryButtons).forEach(
+  ([buttonId, pathway]) => {
+
+    const button =
+      document.getElementById(buttonId);
+
+    if (!button) return;
+
+    button.addEventListener("click", () => {
+
+      beginLathonerthInvestigation(pathway);
+
+    });
+
+  }
+);
+
 // ==========================================
 // DAY 2 — ARCHIVE REVIEW ROUTING CHECK
 // ==========================================
@@ -6986,6 +7132,10 @@ document.getElementById("quibAsteroidResearcherName2").textContent =
   quibAsteroidScreen.hidden = false;
    saveDay2Location("quibAsteroidScreen");
 } else {
+
+  // Record successful Earth Archive proficiency.
+  day2ResearchRecord.studentPathway = "A";
+
   document.getElementById("quibSuccessResearcherName").textContent =
   document.getElementById("day2ResearcherName").textContent;
   quibSuccessScreen.hidden = false;
