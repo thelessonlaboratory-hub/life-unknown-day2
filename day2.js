@@ -7071,12 +7071,11 @@ async function openEmergencyRepairPanel() {
   // Select a new repair only when none has been assigned.
   if (!selectedTaskId) {
 
-    const eligibleTasks = repairTaskBank.filter(
-      task => mappedRepairIds.includes(task.id)
-    );
+    // All repair minigame types are eligible,
+    // regardless of the asteroid question.
 
-       selectedTaskId =
-      selectVariedRepairTask(eligibleTasks); 
+    selectedTaskId =
+      selectVariedRepairTask(repairTaskBank);
 
   }
 
