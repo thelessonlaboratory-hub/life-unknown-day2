@@ -6922,11 +6922,11 @@ function selectVariedRepairTask(eligibleTasks) {
 
   const repairTypes = [
     ...new Set(
-      repairTaskBank.map(task => task.type)
+      eligibleTasks.map(task => task.type)
     )
   ];
 
-  // Establish or restore the researcher's rotation.
+  // Restore or initialize persistent selection history.
 
   day2ResearchRecord.repairRotation ??= {
     remainingTypes: [],
@@ -6936,95 +6936,114 @@ function selectVariedRepairTask(eligibleTasks) {
   const rotation =
     day2ResearchRecord.repairRotation;
 
-  // Begin a new shuffled rotation when necessary.
+  rotation.taskQueues ??= {};
+  rotation.lastTaskByType ??= {};
+
+  // Remove unavailable types from an existing rotation.
+
+  rotation.remainingTypes =
+    rotation.remainingTypes.filter(
+      type => repairTypes.includes(type)
+    );
+
+  // Begin a new minigame rotation when exhausted.
 
   if (!rotation.remainingTypes.length) {
 
     rotation.remainingTypes =
-      shuffleAsteroidOptions([...repairTypes]);
-
-    // Prevent repetition across rotation boundaries.
-
-    if (
-      rotation.remainingTypes.length > 1 &&
-      rotation.remainingTypes[0] === rotation.lastType
-    ) {
-
-      rotation.remainingTypes.push(
-        rotation.remainingTypes.shift()
-      );
-
-    }
+      shuffleAsteroidOptions(repairTypes);
 
   }
 
-  // Identify which minigame types are eligible.
+  // Prevent consecutive repetitions between rotations.
 
-  const eligibleTypes = [
-    ...new Set(
-      eligibleTasks.map(task => task.type)
-    )
-  ];
+  if (
+    rotation.remainingTypes.length > 1 &&
+    rotation.remainingTypes[0] === rotation.lastType
+  ) {
 
-  // Prioritize types not yet used in this rotation.
-
-  let selectedType = rotation.remainingTypes.find(
-    type =>
-      eligibleTypes.includes(type) &&
-      type !== rotation.lastType
-  );
-
-  // If question-specific mappings restrict the
-  // selection, still avoid consecutive repetition
-  // whenever another eligible type exists.
-
-  if (!selectedType) {
-
-    const alternativeTypes = eligibleTypes.filter(
-      type => type !== rotation.lastType
+    rotation.remainingTypes.push(
+      rotation.remainingTypes.shift()
     );
 
-    selectedType = shuffleAsteroidOptions(
-      alternativeTypes.length
-        ? alternativeTypes
-        : eligibleTypes
-    )[0];
-
   }
 
-  // Select an individual task of the chosen type.
+  const selectedType =
+    rotation.remainingTypes.shift();
+
+  // Retrieve all tasks belonging to the selected type.
 
   const matchingTasks = eligibleTasks.filter(
     task => task.type === selectedType
   );
 
-  const completedRepairIds = new Set(
-    day2ResearchRecord.completedRepairTaskIds || []
+  const validTaskIds = matchingTasks.map(
+    task => task.id
   );
 
-  const unusedTasks = matchingTasks.filter(
-    task => !completedRepairIds.has(task.id)
-  );
+  // Initialize the task queue for this minigame type.
 
-  const selectionPool = unusedTasks.length
-    ? unusedTasks
-    : matchingTasks;
+  if (!Array.isArray(
+    rotation.taskQueues[selectedType]
+  )) {
 
-  const selectedTask =
-    shuffleAsteroidOptions(selectionPool)[0];
-
-  if (!selectedTask) return null;
-
-  // Record the selection in the persistent rotation.
-
-  rotation.remainingTypes =
-    rotation.remainingTypes.filter(
-      type => type !== selectedType
+    const previouslyCompleted = new Set(
+      day2ResearchRecord.completedRepairTaskIds || []
     );
+
+    rotation.taskQueues[selectedType] =
+      shuffleAsteroidOptions(
+        validTaskIds.filter(
+          id => !previouslyCompleted.has(id)
+        )
+      );
+
+  }
+
+  // Remove any unavailable or duplicate task IDs.
+
+  let taskQueue = [
+    ...new Set(
+      rotation.taskQueues[selectedType].filter(
+        id => validTaskIds.includes(id)
+      )
+    )
+  ];
+
+  // Refill only after this type's tasks are exhausted.
+
+  if (!taskQueue.length) {
+
+    taskQueue =
+      shuffleAsteroidOptions(validTaskIds);
+
+  }
+
+  // Prevent the same individual task from appearing
+  // twice across task rotation boundaries.
+
+  if (
+    taskQueue.length > 1 &&
+    taskQueue[0] ===
+      rotation.lastTaskByType[selectedType]
+  ) {
+
+    taskQueue.push(taskQueue.shift());
+
+  }
+
+  // Assign and immediately remove the selected task.
+
+  const selectedTaskId = taskQueue.shift();
+
+  rotation.taskQueues[selectedType] = taskQueue;
+
+  rotation.lastTaskByType[selectedType] =
+    selectedTaskId;
 
   rotation.lastType = selectedType;
 
-  return selectedTask.id;
+  return selectedTaskId;
 
 }
 async function openEmergencyRepairPanel() {
