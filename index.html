@@ -2486,5 +2486,422 @@
   </section>
 
 </div>
+<!-- ========================================
+     LATHONERTH — RESEARCH INTRODUCTION
+     ======================================== -->
+
+<main id="lathonerthIntroduction"
+      class="lathonerth-screen"
+      hidden>
+
+  <header class="day2-expedition-header">
+
+    <div class="day2-expedition-identity">
+
+      <span class="day2-expedition-emblem"
+            aria-hidden="true"></span>
+
+      <div class="day2-expedition-heading">
+
+        <div class="day2-expedition-title">
+          PLANET LATHONERTH
+        </div>
+
+        <div class="day2-expedition-subtitle">
+          EXPEDITION DAY 2 · TASK 2: ECOLOGICAL INVESTIGATION
+        </div>
+
+      </div>
+
+    </div>
+
+  </header>
+
+  <div class="lathonerth-intro-layout">
+
+    <!-- LEFT PANEL — SCIENTIFIC TRANSMISSION -->
+
+    <section class="lathonerth-dialogue-panel">
+
+      <div class="lathonerth-panel-label">
+        ● INCOMING TRANSMISSION
+      </div>
+
+      <div class="lathonerth-portrait-frame">
+
+        <img id="lathonerthSpeakerImage"
+             src="assets/xyla-transmission.png"
+             alt="Dr. Xyla">
+
+      </div>
+
+      <h2 id="lathonerthSpeakerName">
+        DR. XYLA
+      </h2>
+
+      <div id="lathonerthDialogue"
+           class="lathonerth-dialogue"
+           aria-live="polite">
+      </div>
+
+      <button id="lathonerthDialogueContinue"
+              class="transmission-button"
+              type="button">
+
+        CONTINUE →
+
+      </button>
+
+      <button id="lathonerthSkipIntroduction"
+              class="introduction-skip"
+              type="button">
+
+        SKIP INTRODUCTION →
+
+      </button>
+
+    </section>
+
+    <!-- RIGHT PANEL — RESEARCH HALLWAY -->
+
+    <section class="lathonerth-hallway-panel">
+
+      <div class="lathonerth-panel-label">
+        RESEARCH FACILITIES
+      </div>
+
+      <div class="lathonerth-hallway-art">
+
+        <img src="assets/hallway-entrance.png"
+             alt="Hallway connecting the three research rooms">
+
+        <div class="lathonerth-door-highlights"
+             aria-hidden="true">
+
+          <div data-intro-door="observation"></div>
+
+          <div data-intro-door="analysis"></div>
+
+          <div data-intro-door="modeling"></div>
+
+        </div>
+
+      </div>
+
+      <div class="lathonerth-door-grid">
+
+        <div class="lathonerth-door-label"
+             data-intro-door="observation">
+
+          <small>ROOM 01</small>
+
+          <strong>
+            Observation &amp; Collection Room
+          </strong>
+
+        </div>
+
+        <div class="lathonerth-door-label"
+             data-intro-door="analysis">
+
+          <small>ROOM 02</small>
+
+          <strong>
+            Specimen Analysis Laboratory
+          </strong>
+
+        </div>
+
+        <div class="lathonerth-door-label"
+             data-intro-door="modeling">
+
+          <small>ROOM 03</small>
+
+          <strong>
+            Ecological Modeling Room
+          </strong>
+
+        </div>
+
+      </div>
+
+    </section>
+
+  </div>
+
+</main>
+
+
+<!-- ========================================
+     LATHONERTH — INTERACTIVE RESEARCH HALLWAY
+     ======================================== -->
+
+<main id="lathonerthHallway"
+      class="lathonerth-screen"
+      hidden>
+
+  <header class="day2-expedition-header">
+
+    <div class="day2-expedition-identity">
+
+      <span class="day2-expedition-emblem"
+            aria-hidden="true"></span>
+
+      <div class="day2-expedition-heading">
+
+        <div class="day2-expedition-title">
+          PLANET LATHONERTH
+        </div>
+
+        <div class="day2-expedition-subtitle">
+          EXPEDITION DAY 2 · TASK 2: ECOLOGICAL INVESTIGATION
+        </div>
+
+      </div>
+
+    </div>
+
+  </header>
+
+  <section class="lathonerth-hallway-console">
+
+    <div class="lathonerth-panel-label">
+      RESEARCH VESSEL · SCIENTIFIC FACILITIES
+    </div>
+
+    <h1>RESEARCH HALLWAY</h1>
+
+    <p class="lathonerth-hallway-instructions">
+
+      Select a research room to continue your investigation.
+
+    </p>
+
+    <div class="lathonerth-hallway-art">
+
+      <img src="assets/hallway-entrance.png"
+           alt="Three research laboratory entrances">
+
+      <div class="lathonerth-door-hotspots">
+
+        <button type="button"
+                data-lathonerth-destination="lathonerthObservationRoom"
+                aria-label="Enter Observation and Collection Room">
+        </button>
+
+        <button type="button"
+                data-lathonerth-destination="lathonerthAnalysisRoom"
+                aria-label="Enter Specimen Analysis Laboratory">
+        </button>
+
+        <button type="button"
+                data-lathonerth-destination="lathonerthModelingRoom"
+                aria-label="Enter Ecological Modeling Room">
+        </button>
+
+      </div>
+
+    </div>
+
+    <div class="lathonerth-door-grid">
+
+      <button class="lathonerth-door-label"
+              type="button"
+              data-lathonerth-destination="lathonerthObservationRoom">
+
+        <small>ROOM 01</small>
+
+        <strong>
+          Observation &amp; Collection Room
+        </strong>
+
+      </button>
+
+      <button class="lathonerth-door-label"
+              type="button"
+              data-lathonerth-destination="lathonerthAnalysisRoom">
+
+        <small>ROOM 02</small>
+
+        <strong>
+          Specimen Analysis Laboratory
+        </strong>
+
+      </button>
+
+      <button class="lathonerth-door-label"
+              type="button"
+              data-lathonerth-destination="lathonerthModelingRoom">
+
+        <small>ROOM 03</small>
+
+        <strong>
+          Ecological Modeling Room
+        </strong>
+
+      </button>
+
+    </div>
+
+  </section>
+
+</main>
+
+
+<!-- ========================================
+     LATHONERTH — OBSERVATION & COLLECTION ROOM
+     ======================================== -->
+
+<main id="lathonerthObservationRoom"
+      class="lathonerth-screen"
+      hidden>
+
+  <header class="day2-expedition-header">
+
+    <div class="day2-expedition-identity">
+
+      <span class="day2-expedition-emblem"
+            aria-hidden="true"></span>
+
+      <div class="day2-expedition-heading">
+
+        <div class="day2-expedition-title">
+          PLANET LATHONERTH
+        </div>
+
+        <div class="day2-expedition-subtitle">
+          OBSERVATION &amp; COLLECTION ROOM
+        </div>
+
+      </div>
+
+    </div>
+
+    <button type="button"
+            class="archive-return-button"
+            data-lathonerth-destination="lathonerthHallway">
+
+      ← RETURN TO HALLWAY
+
+    </button>
+
+  </header>
+
+  <section class="lathonerth-room-workspace"
+           id="lathonerthObservationWorkspace">
+
+    <h1>OBSERVATION &amp; COLLECTION ROOM</h1>
+
+    <p>Observation and collection systems awaiting installation.</p>
+
+  </section>
+
+</main>
+
+
+<!-- ========================================
+     LATHONERTH — SPECIMEN ANALYSIS LABORATORY
+     ======================================== -->
+
+<main id="lathonerthAnalysisRoom"
+      class="lathonerth-screen"
+      hidden>
+
+  <header class="day2-expedition-header">
+
+    <div class="day2-expedition-identity">
+
+      <span class="day2-expedition-emblem"
+            aria-hidden="true"></span>
+
+      <div class="day2-expedition-heading">
+
+        <div class="day2-expedition-title">
+          PLANET LATHONERTH
+        </div>
+
+        <div class="day2-expedition-subtitle">
+          SPECIMEN ANALYSIS LABORATORY
+        </div>
+
+      </div>
+
+    </div>
+
+    <button type="button"
+            class="archive-return-button"
+            data-lathonerth-destination="lathonerthHallway">
+
+      ← RETURN TO HALLWAY
+
+    </button>
+
+  </header>
+
+  <section class="lathonerth-room-workspace"
+           id="lathonerthAnalysisWorkspace">
+
+    <h1>SPECIMEN ANALYSIS LABORATORY</h1>
+
+    <p>Specimen analysis systems awaiting installation.</p>
+
+  </section>
+
+</main>
+
+
+<!-- ========================================
+     LATHONERTH — ECOLOGICAL MODELING ROOM
+     ======================================== -->
+
+<main id="lathonerthModelingRoom"
+      class="lathonerth-screen"
+      hidden>
+
+  <header class="day2-expedition-header">
+
+    <div class="day2-expedition-identity">
+
+      <span class="day2-expedition-emblem"
+            aria-hidden="true"></span>
+
+      <div class="day2-expedition-heading">
+
+        <div class="day2-expedition-title">
+          PLANET LATHONERTH
+        </div>
+
+        <div class="day2-expedition-subtitle">
+          ECOLOGICAL MODELING ROOM
+        </div>
+
+      </div>
+
+    </div>
+
+    <button type="button"
+            class="archive-return-button"
+            data-lathonerth-destination="lathonerthHallway">
+
+      ← RETURN TO HALLWAY
+
+    </button>
+
+  </header>
+
+  <section class="lathonerth-room-workspace"
+           id="lathonerthModelingWorkspace">
+
+    <h1>ECOLOGICAL MODELING ROOM</h1>
+
+    <p>
+      Collect and identify specimens to begin constructing
+      your ecological model.
+    </p>
+
+  </section>
+
+</main>
+
 </body>
 </html>
