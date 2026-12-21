@@ -167,7 +167,156 @@ const LATHONERTH_INVESTIGATION_IDS = [
   "04",
   "05"
 ];
+/* ==========================================
+   DAY 2 — LATHONERTH INVESTIGATION DATA
+   ========================================== */
 
+// Evidence codes:
+// O = Observation only
+// S = Digestive analysis only
+// B = Both methods
+
+const LATHONERTH_INVESTIGATIONS = {
+
+  "01": {
+
+    investigationId: "01",
+
+    landscape: "assets/landscape-1.png",
+
+    plants: ["P01", "P06", "P09"],
+
+    consumers: {
+
+      mupal_ploby: {
+        classification: "herbivore",
+        diet: {
+          P01: "B",
+          P06: "O",
+          P09: "S"
+        }
+      },
+
+      mupal_dupy: {
+        classification: "herbivore",
+        diet: {
+          P01: "S",
+          P09: "B"
+        }
+      },
+
+      mupal_molish: {
+        classification: "herbivore",
+        diet: {
+          P01: "O",
+          P09: "S"
+        }
+      },
+
+      mupal_xop: {
+        classification: "omnivore",
+        diet: {
+          P06: "S",
+          mupal_ploby: "S"
+        }
+      },
+
+      hoopler_jarb: {
+        classification: "carnivore",
+        diet: {
+          mupal_ploby: "B",
+          mupal_dupy: "S",
+          mupal_molish: "O"
+        }
+      },
+
+      hoopler_espes: {
+        classification: "carnivore",
+        diet: {
+          mupal_xop: "S",
+          hoopler_jarb: "S",
+          mupal_dupy: "S"
+        }
+      }
+
+    }
+
+  }
+
+};
+   function inspectLathonerthInvestigation(investigationId) {
+
+  const data =
+    LATHONERTH_INVESTIGATIONS[investigationId];
+
+  if (!data) return;
+
+  const consumerIds = Object.keys(data.consumers);
+
+  const organismIds = [
+    ...data.plants,
+    ...consumerIds
+  ];
+
+  const relationships = [];
+
+  Object.entries(data.consumers).forEach(
+    ([consumerId, consumer]) => {
+
+      Object.entries(consumer.diet).forEach(
+        ([foodId, evidence]) => {
+
+          relationships.push({
+            consumer: consumerId,
+            food: foodId,
+            evidence: evidence
+          });
+
+        }
+      );
+
+    }
+  );
+
+  console.log("Lathonerth investigation data:", {
+
+    investigationId: data.investigationId,
+
+    landscape: data.landscape,
+
+    plants: data.plants.length,
+
+    consumers: consumerIds.length,
+
+    totalOrganisms: organismIds.length,
+
+    totalRelationships: relationships.length,
+
+    observationOnly: relationships.filter(
+      relationship => relationship.evidence === "O"
+    ).length,
+
+    digestiveAnalysisOnly: relationships.filter(
+      relationship => relationship.evidence === "S"
+    ).length,
+
+    bothMethods: relationships.filter(
+      relationship => relationship.evidence === "B"
+    ).length,
+
+    allFoodSourcesPresent: relationships.every(
+      relationship => organismIds.includes(
+        relationship.food
+      )
+    )
+
+  });
+
+  console.table(relationships);
+
+}
+
+inspectLathonerthInvestigation("01");
 function getOrCreateLathonerthInvestigation() {
 
   if (!day2ResearchRecord) return null;
