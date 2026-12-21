@@ -7598,7 +7598,420 @@ document.getElementById(
 /* ==========================================
    DAY 2 — BEGIN LATHONERTH INVESTIGATION
    ========================================== */
+/* ==========================================
+   DAY 2 — LATHONERTH SCREEN NAVIGATION
+   ========================================== */
 
+const LATHONERTH_SCREEN_IDS = [
+
+  "lathonerthIntroduction",
+
+  "lathonerthHallway",
+
+  "lathonerthObservationRoom",
+
+  "lathonerthAnalysisRoom",
+
+  "lathonerthModelingRoom"
+
+];
+
+const LATHONERTH_ENTRY_SCREEN_IDS = [
+
+  "quibSuccessScreen",
+
+  "quibPostAsteroidB",
+
+  "quibPostAsteroidC",
+
+  "duxIntroductionScreen"
+
+];
+
+let lathonerthDialogueTimer = null;
+
+function openLathonerthScreen(screenId) {
+
+  if (
+    !LATHONERTH_SCREEN_IDS.includes(screenId)
+  ) return false;
+
+  const destination =
+    document.getElementById(screenId);
+
+  if (!destination) return false;
+
+  // Stop any previous dialogue animation.
+
+  clearInterval(lathonerthDialogueTimer);
+
+  lathonerthDialogueTimer = null;
+
+  // Hide the previous transmission screens.
+
+  LATHONERTH_ENTRY_SCREEN_IDS.forEach(id => {
+
+    const screen = document.getElementById(id);
+
+    if (screen) screen.hidden = true;
+
+  });
+
+  // Hide all other Lathonerth screens.
+
+  LATHONERTH_SCREEN_IDS.forEach(id => {
+
+    const screen = document.getElementById(id);
+
+    if (screen) {
+
+      screen.hidden = id !== screenId;
+
+    }
+
+  });
+
+  // Persist the student's current location.
+
+  saveDay2Location(screenId);
+
+  window.scrollTo(0, 0);
+
+  return true;
+
+}
+
+/* ==========================================
+   DAY 2 — LATHONERTH INTRODUCTION DIALOGUE
+   ========================================== */
+
+const LATHONERTH_INTRO_DIALOGUE = [
+
+  {
+
+    speaker: "DR. XYLA",
+
+    image: "assets/xyla-transmission.png",
+
+    door: null,
+
+    message:
+      "Welcome back, {name}! While you were assisting Archivist Quib, Dr. Kaelo and I have been preparing our next investigation. Our research vessel has landed on Lathonerth, and we are ready to begin investigating the relationships between its organisms."
+
+  },
+
+  {
+
+    speaker: "DR. KAELO",
+
+    image: "assets/kaelo-transmission.png",
+
+    door: null,
+
+    message:
+      "Your task is to investigate the feeding relationships within a Lathonerth ecosystem and construct an ecological model that represents those relationships. We've prepared three research facilities aboard the vessel to assist you."
+
+  },
+
+  {
+
+    speaker: "DR. KAELO",
+
+    image: "assets/kaelo-transmission.png",
+
+    door: "observation",
+
+    message:
+      "In the Observation and Collection Room, you can observe organisms in their natural environment and collect representative specimens using our remote collection equipment. You may also witness some of their natural feeding behaviors."
+
+  },
+
+  {
+
+    speaker: "DR. XYLA",
+
+    image: "assets/xyla-transmission.png",
+
+    door: "analysis",
+
+    message:
+      "In the Specimen Analysis Laboratory, you can identify the organisms you have collected. Our noninvasive digestive analysis equipment will also allow you to investigate what the animals have been eating."
+
+  },
+
+  {
+
+    speaker: "DR. KAELO",
+
+    image: "assets/kaelo-transmission.png",
+
+    door: "modeling",
+
+    message:
+      "In the Ecological Modeling Room, you can use your evidence to construct a food web. You don't need to finish collecting all your evidence before you begin building your model. You can revise it as your investigation progresses."
+
+  },
+
+  {
+
+    speaker: "DR. XYLA",
+
+    image: "assets/xyla-transmission.png",
+
+    door: "all",
+
+    message:
+      "You may move freely between the three research rooms throughout your investigation. Remember to document your evidence carefully. We look forward to seeing what you discover!"
+
+  }
+
+];
+
+let lathonerthDialogueIndex = 0;
+
+let lathonerthDialogueAnimating = false;
+
+let lathonerthFullDialogue = "";
+
+function renderLathonerthDialogue() {
+
+  clearInterval(lathonerthDialogueTimer);
+
+  lathonerthDialogueTimer = null;
+
+  const scene =
+    LATHONERTH_INTRO_DIALOGUE[
+      lathonerthDialogueIndex
+    ];
+
+  if (!scene) return;
+
+  const speakerImage =
+    document.getElementById(
+      "lathonerthSpeakerImage"
+    );
+
+  const speakerName =
+    document.getElementById(
+      "lathonerthSpeakerName"
+    );
+
+  const dialogue =
+    document.getElementById(
+      "lathonerthDialogue"
+    );
+
+  const continueButton =
+    document.getElementById(
+      "lathonerthDialogueContinue"
+    );
+
+  speakerImage.src = scene.image;
+
+  speakerImage.alt = scene.speaker;
+
+  speakerName.textContent = scene.speaker;
+
+  // Highlight the corresponding research room.
+
+  document.querySelectorAll(
+    "[data-intro-door]"
+  ).forEach(element => {
+
+    const active =
+
+      scene.door === "all" ||
+
+      element.dataset.introDoor === scene.door;
+
+    element.classList.toggle(
+      "active",
+      active
+    );
+
+  });
+
+  // Personalize the dialogue.
+
+  lathonerthFullDialogue =
+    scene.message.replace(
+      "{name}",
+      () => day2ResearchRecord.researcher.name
+    );
+
+  const finalScene =
+
+    lathonerthDialogueIndex ===
+
+    LATHONERTH_INTRO_DIALOGUE.length - 1;
+
+  continueButton.textContent = finalScene
+
+    ? "BEGIN INVESTIGATION →"
+
+    : "CONTINUE →";
+
+  // Respect reduced-motion preferences.
+
+  if (
+    window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches
+  ) {
+
+    dialogue.textContent =
+      lathonerthFullDialogue;
+
+    lathonerthDialogueAnimating = false;
+
+    return;
+
+  }
+
+  // Animate the dialogue.
+
+  dialogue.textContent = "";
+
+  dialogue.setAttribute("aria-live", "off");
+
+  lathonerthDialogueAnimating = true;
+
+  let visibleCharacters = 0;
+
+  lathonerthDialogueTimer = setInterval(() => {
+
+    visibleCharacters += 3;
+
+    dialogue.textContent =
+      lathonerthFullDialogue.slice(
+        0,
+        visibleCharacters
+      );
+
+    if (
+      visibleCharacters >=
+      lathonerthFullDialogue.length
+    ) {
+
+      finishLathonerthDialogueAnimation();
+
+    }
+
+  }, 24);
+
+}
+
+function finishLathonerthDialogueAnimation() {
+
+  clearInterval(lathonerthDialogueTimer);
+
+  lathonerthDialogueTimer = null;
+
+  const dialogue =
+    document.getElementById(
+      "lathonerthDialogue"
+    );
+
+  dialogue.setAttribute("aria-live", "polite");
+
+  dialogue.textContent =
+    lathonerthFullDialogue;
+
+  lathonerthDialogueAnimating = false;
+
+}
+
+function startLathonerthIntroduction() {
+
+  lathonerthDialogueIndex = 0;
+
+  openLathonerthScreen(
+    "lathonerthIntroduction"
+  );
+
+  renderLathonerthDialogue();
+
+}
+
+function completeLathonerthIntroduction() {
+
+  const investigation =
+    day2ResearchRecord?.lathonerth;
+
+  if (!investigation) return;
+
+  investigation.introductionCompleted = true;
+
+  openLathonerthScreen(
+    "lathonerthHallway"
+  );
+
+}
+
+document.getElementById(
+  "lathonerthDialogueContinue"
+).addEventListener("click", () => {
+
+  // Clicking during the animation reveals
+  // the complete current dialogue.
+
+  if (lathonerthDialogueAnimating) {
+
+    finishLathonerthDialogueAnimation();
+
+    return;
+
+  }
+
+  // Otherwise advance to the next scene.
+
+  lathonerthDialogueIndex++;
+
+  if (
+    lathonerthDialogueIndex >=
+    LATHONERTH_INTRO_DIALOGUE.length
+  ) {
+
+    completeLathonerthIntroduction();
+
+    return;
+
+  }
+
+  renderLathonerthDialogue();
+
+});
+
+document.getElementById(
+  "lathonerthSkipIntroduction"
+).addEventListener("click", () => {
+
+  completeLathonerthIntroduction();
+
+});
+
+/* ==========================================
+   DAY 2 — RESEARCH ROOM ACCESS
+   ========================================== */
+
+document.querySelectorAll(
+  "[data-lathonerth-destination]"
+).forEach(button => {
+
+  button.addEventListener("click", () => {
+
+    if (
+      !day2ResearchRecord?.lathonerth
+        ?.introductionCompleted
+    ) return;
+
+    openLathonerthScreen(
+      button.dataset.lathonerthDestination
+    );
+
+  });
+
+});
 function beginLathonerthInvestigation(
   expectedPathway
 ) {
@@ -7646,6 +8059,21 @@ function beginLathonerthInvestigation(
     initializeLathonerthProgress();
 
   if (!researchProgress) return;
+
+  // Returning researchers do not need
+  // to repeat a completed introduction.
+
+  if (investigation.introductionCompleted) {
+
+    openLathonerthScreen(
+      "lathonerthHallway"
+    );
+
+  } else {
+
+    startLathonerthIntroduction();
+
+  }
 
 }
 
@@ -7966,7 +8394,39 @@ restoreRecord02Sequences();
     day2Identification.hidden = true;
 // Resume the researcher's last saved location.
 const savedScreen = day2ResearchRecord.currentScreen;
+// Resume the Lathonerth investigation.
 
+if (
+  LATHONERTH_SCREEN_IDS.includes(savedScreen) &&
+  getActiveLathonerthData()
+) {
+
+  initializeLathonerthProgress();
+
+  if (
+    !day2ResearchRecord.lathonerth
+      .introductionCompleted
+  ) {
+
+    startLathonerthIntroduction();
+
+  } else {
+
+    const destination =
+
+      savedScreen === "lathonerthIntroduction"
+
+        ? "lathonerthHallway"
+
+        : savedScreen;
+
+    openLathonerthScreen(destination);
+
+  }
+
+  return;
+
+}
 const savedRecordCards = {
   record01Screen: record01Card,
   record02Screen: record02Card,
