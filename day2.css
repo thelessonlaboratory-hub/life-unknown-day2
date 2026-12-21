@@ -9826,3 +9826,315 @@ top: -10px;
   }
 
 }
+/* ========================================
+   LATHONERTH — RESEARCH FACILITIES
+   ======================================== */
+
+.lathonerth-screen[hidden] {
+  display: none !important;
+}
+
+.lathonerth-screen {
+  min-height: 100vh;
+  padding: 28px 4%;
+  color: #edf7ff;
+  background:
+    radial-gradient(
+      ellipse at 50% 10%,
+      #214e70,
+      transparent 55%
+    ),
+    linear-gradient(
+      145deg,
+      #071321,
+      #10273d 65%,
+      #06111e
+    );
+}
+
+/* ========================================
+   INTRODUCTION — SPLIT SCREEN
+   ======================================== */
+
+.lathonerth-intro-layout {
+  display: grid;
+  grid-template-columns:
+    minmax(280px, 0.85fr)
+    minmax(0, 1.5fr);
+  gap: 24px;
+  max-width: 1500px;
+  margin: 28px auto;
+  align-items: start;
+}
+
+.lathonerth-dialogue-panel,
+.lathonerth-hallway-panel,
+.lathonerth-hallway-console,
+.lathonerth-room-workspace {
+  min-width: 0;
+  padding: 22px;
+  border: 1px solid #427da3;
+  border-radius: 16px;
+  background: linear-gradient(
+    160deg,
+    #142d46,
+    #091a2b
+  );
+  box-shadow:
+    0 0 30px rgba(39, 151, 223, 0.12);
+}
+
+.lathonerth-panel-label {
+  margin-bottom: 16px;
+  color: #7fdcf7;
+  font-size: 11px;
+  font-weight: bold;
+  letter-spacing: 1.6px;
+}
+
+.lathonerth-portrait-frame {
+  overflow: hidden;
+  border: 1px solid #427da3;
+  border-radius: 12px;
+  background: #071321;
+}
+
+.lathonerth-portrait-frame img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: contain;
+}
+
+#lathonerthSpeakerName {
+  margin: 20px 0 12px;
+  color: #8de7ff;
+  font-size: 20px;
+  letter-spacing: 2px;
+}
+
+.lathonerth-dialogue {
+  min-height: 170px;
+  color: #e0edf7;
+  font-size: 16px;
+  line-height: 1.65;
+}
+
+.lathonerth-dialogue-panel
+.introduction-skip {
+  display: block;
+  margin: 16px auto 0;
+}
+
+/* ========================================
+   HALLWAY ARTWORK
+   ======================================== */
+
+.lathonerth-hallway-art {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid #427da3;
+  border-radius: 12px;
+  background: #071321;
+}
+
+.lathonerth-hallway-art img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.lathonerth-door-highlights,
+.lathonerth-door-hotspots {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  padding: 15% 4% 12%;
+  gap: 4%;
+}
+
+.lathonerth-door-highlights {
+  pointer-events: none;
+}
+
+.lathonerth-door-highlights > div,
+.lathonerth-door-hotspots > button {
+  min-width: 0;
+  border: 2px solid transparent;
+  border-radius: 12px;
+  background: transparent;
+  transition:
+    border-color 0.25s,
+    box-shadow 0.25s,
+    background 0.25s;
+}
+
+.lathonerth-door-highlights
+> div.active {
+  border-color: #80eaff;
+  background: rgba(80, 210, 255, 0.08);
+  box-shadow:
+    inset 0 0 25px rgba(80, 210, 255, 0.3),
+    0 0 22px rgba(80, 210, 255, 0.55);
+}
+
+.lathonerth-door-hotspots > button {
+  cursor: pointer;
+}
+
+.lathonerth-door-hotspots > button:hover,
+.lathonerth-door-hotspots > button:focus-visible {
+  border-color: #80eaff;
+  background: rgba(80, 210, 255, 0.08);
+  box-shadow:
+    inset 0 0 25px rgba(80, 210, 255, 0.25),
+    0 0 22px rgba(80, 210, 255, 0.5);
+  outline: none;
+}
+
+/* ========================================
+   RESEARCH ROOM LABELS
+   ======================================== */
+
+.lathonerth-door-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.lathonerth-door-label {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 9px;
+  min-height: 100px;
+  padding: 14px 8px;
+  border: 1px solid #38698b;
+  border-radius: 10px;
+  background: linear-gradient(
+    145deg,
+    #183a57,
+    #10273d
+  );
+  color: #edf7ff;
+  font-family: inherit;
+  text-align: center;
+  transition:
+    border-color 0.25s,
+    box-shadow 0.25s,
+    background 0.25s;
+}
+
+.lathonerth-door-label small {
+  color: #7fdcf7;
+  font-size: 10px;
+  letter-spacing: 1.5px;
+}
+
+.lathonerth-door-label strong {
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.lathonerth-door-label.active,
+button.lathonerth-door-label:hover,
+button.lathonerth-door-label:focus-visible {
+  border-color: #80eaff;
+  background: #1d4863;
+  box-shadow:
+    0 0 18px rgba(80, 210, 255, 0.35);
+}
+
+button.lathonerth-door-label {
+  cursor: pointer;
+}
+
+/* ========================================
+   FULL-SCREEN INTERACTIVE HALLWAY
+   ======================================== */
+
+.lathonerth-hallway-console {
+  max-width: 1150px;
+  margin: 28px auto;
+}
+
+.lathonerth-hallway-console h1,
+.lathonerth-room-workspace h1 {
+  margin: 16px 0;
+  font-size: clamp(22px, 3vw, 32px);
+  letter-spacing: 2px;
+  text-align: center;
+}
+
+.lathonerth-hallway-instructions {
+  margin: 0 0 24px;
+  color: #c2d9eb;
+  text-align: center;
+  line-height: 1.6;
+}
+
+/* ========================================
+   RESEARCH ROOM WORKSPACES
+   ======================================== */
+
+.lathonerth-room-workspace {
+  max-width: 1400px;
+  min-height: 400px;
+  margin: 28px auto;
+}
+
+.lathonerth-room-workspace p {
+  color: #c2d9eb;
+  text-align: center;
+  line-height: 1.6;
+}
+
+/* ========================================
+   RESPONSIVE LAYOUT
+   ======================================== */
+
+@media (max-width: 900px) {
+
+  .lathonerth-intro-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .lathonerth-dialogue {
+    min-height: 100px;
+  }
+
+  .lathonerth-portrait-frame img {
+    max-height: 300px;
+  }
+
+}
+
+@media (max-width: 550px) {
+
+  .lathonerth-screen {
+    padding: 12px;
+  }
+
+  .lathonerth-dialogue-panel,
+  .lathonerth-hallway-panel,
+  .lathonerth-hallway-console,
+  .lathonerth-room-workspace {
+    padding: 12px;
+  }
+
+  .lathonerth-door-grid {
+    gap: 6px;
+  }
+
+  .lathonerth-door-label {
+    padding: 10px 5px;
+  }
+
+  .lathonerth-door-label strong {
+    font-size: 11px;
+  }
+
+}
