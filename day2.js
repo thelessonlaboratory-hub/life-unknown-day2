@@ -505,83 +505,243 @@ const LATHONERTH_INVESTIGATIONS = {
 
 };
 
-function inspectLathonerthInvestigation(investigationId) {
+/* ==========================================
+   DAY 2 — LATHONERTH DATA ACCESS
+   ========================================== */
 
-  const data =
-    LATHONERTH_INVESTIGATIONS[investigationId];
+// Retrieve the master data for the current investigation.
 
-  if (!data) return;
+function getActiveLathonerthData() {
 
-  const consumerIds = Object.keys(data.consumers);
+  const investigationId =
+    day2ResearchRecord?.lathonerth?.investigationId;
 
-  const organismIds = [
-    ...data.plants,
-    ...consumerIds
-  ];
-
-  const relationships = [];
-
-  Object.entries(data.consumers).forEach(
-    ([consumerId, consumer]) => {
-
-      Object.entries(consumer.diet).forEach(
-        ([foodId, evidence]) => {
-
-          relationships.push({
-            consumer: consumerId,
-            food: foodId,
-            evidence: evidence
-          });
-
-        }
-      );
-
-    }
-  );
-
-  console.log("Lathonerth investigation data:", {
-
-    investigationId: data.investigationId,
-
-    landscape: data.landscape,
-
-    plants: data.plants.length,
-
-    consumers: consumerIds.length,
-
-    totalOrganisms: organismIds.length,
-
-    totalRelationships: relationships.length,
-
-    observationOnly: relationships.filter(
-      relationship => relationship.evidence === "O"
-    ).length,
-
-    digestiveAnalysisOnly: relationships.filter(
-      relationship => relationship.evidence === "S"
-    ).length,
-
-    bothMethods: relationships.filter(
-      relationship => relationship.evidence === "B"
-    ).length,
-
-    allFoodSourcesPresent: relationships.every(
-      relationship => organismIds.includes(
-        relationship.food
-      )
-    )
-
-  });
-
-  console.table(relationships);
+  return LATHONERTH_INVESTIGATIONS[investigationId]
+    || null;
 
 }
 
-LATHONERTH_INVESTIGATION_IDS.forEach(
-  investigationId => {
-    inspectLathonerthInvestigation(investigationId);
+// Retrieve all organisms in an investigation.
+
+function getLathonerthOrganismIds(data) {
+
+  return [
+    ...data.plants,
+    ...Object.keys(data.consumers)
+  ];
+
+}
+
+// Retrieve feeding relationships.
+
+function getLathonerthRelationships(data) {
+
+  return Object.entries(data.consumers).flatMap(
+    ([consumerId, consumer]) =>
+
+      Object.entries(consumer.diet).map(
+        ([foodId, evidence]) => ({
+
+          consumer: consumerId,
+          food: foodId,
+          evidence: evidence
+
+        })
+      )
+  );
+
+}
+
+// Retrieve relationships discoverable through observation.
+
+function getObservableLathonerthRelationships(data) {
+
+  return getLathonerthRelationships(data).filter(
+    relationship =>
+      relationship.evidence === "O" ||
+      relationship.evidence === "B"
+  );
+
+}
+
+// Retrieve food sources discoverable through
+// digestive analysis of a particular consumer.
+
+function getLathonerthDigestiveEvidence(
+  data,
+  consumerId
+) {
+
+  const consumer = data.consumers[consumerId];
+
+  if (!consumer) return [];
+
+  return Object.entries(consumer.diet)
+    .filter(
+      ([foodId, evidence]) =>
+        evidence === "S" || evidence === "B"
+    )
+    .map(([foodId]) => foodId);
+
+}
+
+/* ==========================================
+   DAY 2 — INVESTIGATION DATA VALIDATION
+   ========================================== */
+
+function validateLathonerthInvestigation(data) {
+
+  if (!data) return false;
+
+  const organisms = getLathonerthOrganismIds(data);
+
+  const relationships =
+    getLathonerthRelationships(data);
+
+  const observable =
+    getObservableLathonerthRelationships(data);
+
+  const valid =
+
+    data.plants.length === 3 &&
+
+    Object.keys(data.consumers).length === 6 &&
+
+    new Set(organisms).size === 9 &&
+
+    relationships.length === 15 &&
+
+    observable.length === 6 &&
+
+    relationships.filter(
+      r => r.evidence === "O"
+    ).length === 3 &&
+
+    relationships.filter(
+      r => r.evidence === "S"
+    ).length === 9 &&
+
+    relationships.filter(
+      r => r.evidence === "B"
+    ).length === 3 &&
+
+    relationships.every(
+      r =>
+        organisms.includes(r.food) &&
+        r.food !== r.consumer &&
+        ["O", "S", "B"].includes(r.evidence)
+    ) &&
+
+    Object.entries(data.consumers).every(
+      ([consumerId, consumer]) => {
+
+        const foods = Object.keys(consumer.diet);
+
+        const eatsPlants = foods.some(
+          food => data.plants.includes(food)
+        );
+
+        const eatsAnimals = foods.some(
+          food => Object.hasOwn(data.consumers, food)
+        );
+
+        const expectedClassification =
+          eatsPlants && eatsAnimals
+            ? "omnivore"
+            : eatsPlants
+              ? "herbivore"
+              : "carnivore";
+
+        return (
+          consumer.classification ===
+            expectedClassification &&
+
+          getLathonerthDigestiveEvidence(
+            data,
+            consumerId
+          ).length > 0
+        );
+
+      }
+    );
+
+  return valid;
+
+}
+
+// Check investigation data silently.
+// Report only unexpected problems.
+
+LATHONERTH_INVESTIGATION_IDS.forEach(id => {
+
+  if (
+    !validateLathonerthInvestigation(
+      LATHONERTH_INVESTIGATIONS[id]
+    )
+  ) {
+
+    console.error(
+      "Invalid Lathonerth investigation:",
+      id
+    );
+
   }
-);
+
+});
+
+   /* ==========================================
+   DAY 2 — PERSISTENT LATHONERTH PROGRESS
+   ========================================== */
+
+function initializeLathonerthProgress() {
+
+  const investigation =
+    day2ResearchRecord?.lathonerth;
+
+  const data = getActiveLathonerthData();
+
+  if (!investigation || !data) return null;
+
+  // Preserve all previously saved research progress.
+
+  investigation.progress ??= {};
+
+  const progress = investigation.progress;
+
+  // Observation and Collection Room.
+
+  progress.collectedSpecimens ??= [];
+
+  progress.observedRelationships ??= [];
+
+  progress.consecutiveEmptyObservations ??= 0;
+
+  // Specimen Analysis Laboratory.
+
+  progress.identifiedSpecimens ??= {};
+
+  progress.completedDigestiveScans ??= [];
+
+  // Ecological Modeling Room.
+
+  progress.model ??= {};
+
+  progress.model.nodes ??= [];
+
+  progress.model.arrows ??= [];
+
+  progress.model.submissionAttempts ??= 0;
+
+  progress.model.verified ??= false;
+
+  // Save the initialized research progress.
+
+  saveDay2ResearchRecord();
+
+  return progress;
+
+}
+   
 function getOrCreateLathonerthInvestigation() {
 
   if (!day2ResearchRecord) return null;
@@ -7465,27 +7625,27 @@ function beginLathonerthInvestigation(
     getOrCreateLathonerthInvestigation();
 
   if (!investigation) return;
+     // Retrieve the assigned scientific data.
 
-  // Temporary diagnostic output.
-  // Introduction navigation will be added
-  // during the next development phase.
+  const investigationData =
+    getActiveLathonerthData();
 
-  console.log(
-    "Lathonerth investigation ready:",
-    {
-      researcher:
-        day2ResearchRecord.researcher.name,
+  if (!investigationData) {
 
-      pathway:
-        day2ResearchRecord.studentPathway,
+    console.error(
+      "Assigned investigation data unavailable."
+    );
 
-      investigationId:
-        investigation.investigationId,
+    return;
 
-      introductionCompleted:
-        investigation.introductionCompleted
-    }
-  );
+  }
+
+  // Establish or restore research progress.
+
+  const researchProgress =
+    initializeLathonerthProgress();
+
+  if (!researchProgress) return;
 
 }
 
