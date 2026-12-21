@@ -10138,3 +10138,202 @@ button.lathonerth-door-label {
   }
 
 }
+/* ========================================
+   LATHONERTH — VIEWPORT OPTIMIZATION
+   ======================================== */
+
+/* Reduce unnecessary outer spacing. */
+
+#lathonerthIntroduction,
+#lathonerthHallway {
+  padding: 12px 3%;
+}
+
+/* ========================================
+   COMPACT INTRODUCTION
+   ======================================== */
+
+.lathonerth-intro-layout {
+  margin: 14px auto;
+  gap: 18px;
+  max-width: 1400px;
+}
+
+.lathonerth-dialogue-panel,
+.lathonerth-hallway-panel {
+  padding: 14px;
+}
+
+.lathonerth-panel-label {
+  margin-bottom: 10px;
+}
+
+/* Scale the portrait with available screen height. */
+
+.lathonerth-portrait-frame {
+  width: min(100%, 40vh);
+  margin: 0 auto;
+}
+
+.lathonerth-portrait-frame img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: auto;
+}
+
+#lathonerthSpeakerName {
+  margin: 12px 0 8px;
+  font-size: 18px;
+}
+
+.lathonerth-dialogue {
+  min-height: 130px;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.lathonerth-dialogue-panel
+.transmission-button {
+  margin-top: 10px;
+  padding: 12px;
+}
+
+.lathonerth-dialogue-panel
+.introduction-skip {
+  margin: 10px auto 0;
+}
+
+/* Scale the introduction hallway artwork. */
+
+#lathonerthIntroduction
+.lathonerth-hallway-art {
+  width: min(100%, 82vh);
+  margin: 0 auto;
+}
+
+/* ========================================
+   COMPACT ROOM LABELS
+   ======================================== */
+
+.lathonerth-door-grid {
+  margin-top: 10px;
+  gap: 10px;
+}
+
+.lathonerth-door-label {
+  min-height: 64px;
+  padding: 10px 8px;
+  gap: 5px;
+}
+
+.lathonerth-door-label strong {
+  font-size: 13px;
+}
+
+/* ========================================
+   COMPACT INTERACTIVE HALLWAY
+   ======================================== */
+
+.lathonerth-hallway-console {
+  max-width: 1050px;
+  margin: 14px auto;
+  padding: 14px 18px;
+}
+
+.lathonerth-hallway-console h1 {
+  margin: 8px 0;
+  font-size: 24px;
+}
+
+.lathonerth-hallway-instructions {
+  margin: 0 0 12px;
+  font-size: 14px;
+}
+
+#lathonerthHallway
+.lathonerth-hallway-art {
+  width: min(100%, 92vh);
+  margin: 0 auto;
+}
+
+/* Keep the room buttons aligned with the artwork. */
+
+#lathonerthHallway
+.lathonerth-door-grid {
+  width: min(100%, 92vh);
+  margin: 10px auto 0;
+}
+
+#lathonerthIntroduction
+.lathonerth-door-grid {
+  width: min(100%, 82vh);
+  margin: 10px auto 0;
+}
+
+/* ========================================
+   SHORT LAPTOP AND CHROMEBOOK SCREENS
+   ======================================== */
+
+@media (min-width: 901px) and (max-height: 750px) {
+
+  .lathonerth-intro-layout {
+    margin: 10px auto;
+  }
+
+  .lathonerth-dialogue-panel,
+  .lathonerth-hallway-panel {
+    padding: 10px;
+  }
+
+  .lathonerth-portrait-frame {
+    width: min(100%, 34vh);
+  }
+
+  .lathonerth-dialogue {
+    min-height: 110px;
+    font-size: 14px;
+    line-height: 1.45;
+  }
+
+  .lathonerth-door-label {
+    min-height: 56px;
+  }
+
+  #lathonerthHallway
+  .lathonerth-hallway-art,
+
+  #lathonerthHallway
+  .lathonerth-door-grid {
+    width: min(100%, 80vh);
+  }
+
+  .lathonerth-hallway-console {
+    margin: 10px auto;
+    padding: 10px 14px;
+  }
+
+}
+
+/* Preserve accessibility on narrow devices. */
+
+@media (max-width: 900px) {
+
+  .lathonerth-portrait-frame {
+    width: min(100%, 320px);
+  }
+
+  #lathonerthIntroduction
+  .lathonerth-hallway-art,
+
+  #lathonerthIntroduction
+  .lathonerth-door-grid,
+
+  #lathonerthHallway
+  .lathonerth-hallway-art,
+
+  #lathonerthHallway
+  .lathonerth-door-grid {
+    width: 100%;
+  }
+
+}
