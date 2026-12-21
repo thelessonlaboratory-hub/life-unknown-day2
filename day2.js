@@ -5,7 +5,7 @@
 
 document.addEventListener("DOMContentLoaded", function () {
 
-  
+   
   // ==========================================
   // DAY 2 — LOAD RESEARCHER PROFILES
   // ==========================================
