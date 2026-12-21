@@ -241,10 +241,271 @@ const LATHONERTH_INVESTIGATIONS = {
 
     }
 
+  },
+
+  "02": {
+
+    investigationId: "02",
+
+    landscape: "assets/landscape-2.png",
+
+    plants: ["P02", "P05", "P09"],
+
+    consumers: {
+
+      mupal_ploby: {
+        classification: "herbivore",
+        diet: {
+          P02: "O",
+          P09: "B"
+        }
+      },
+
+      mupal_snin: {
+        classification: "herbivore",
+        diet: {
+          P02: "S",
+          P05: "B"
+        }
+      },
+
+      mupal_xop: {
+        classification: "omnivore",
+        diet: {
+          P05: "S",
+          mupal_ploby: "S"
+        }
+      },
+
+      mupal_fush: {
+        classification: "omnivore",
+        diet: {
+          P09: "O",
+          mupal_snin: "S",
+          mupal_ploby: "S"
+        }
+      },
+
+      hoopler_siana: {
+        classification: "carnivore",
+        diet: {
+          mupal_xop: "B",
+          mupal_fush: "S",
+          mupal_snin: "S"
+        }
+      },
+
+      hoopler_floin: {
+        classification: "carnivore",
+        diet: {
+          mupal_fush: "S",
+          mupal_ploby: "O",
+          mupal_xop: "S"
+        }
+      }
+
+    }
+
+  },
+
+  "03": {
+
+    investigationId: "03",
+
+    landscape: "assets/landscape-3.png",
+
+    plants: ["P01", "P08", "P03"],
+
+    consumers: {
+
+      mupal_dupy: {
+        classification: "herbivore",
+        diet: {
+          P01: "S",
+          P08: "B"
+        }
+      },
+
+      mupal_byz: {
+        classification: "herbivore",
+        diet: {
+          P08: "O",
+          P03: "S"
+        }
+      },
+
+      mupal_tabilly: {
+        classification: "omnivore",
+        diet: {
+          P03: "O",
+          mupal_byz: "S",
+          mupal_dupy: "S"
+        }
+      },
+
+      mupal_xop: {
+        classification: "omnivore",
+        diet: {
+          P08: "B",
+          mupal_byz: "S"
+        }
+      },
+
+      hoopler_agrip: {
+        classification: "carnivore",
+        diet: {
+          mupal_dupy: "B",
+          mupal_byz: "S",
+          mupal_xop: "S"
+        }
+      },
+
+      hoopler_higg: {
+        classification: "carnivore",
+        diet: {
+          mupal_tabilly: "S",
+          mupal_xop: "S",
+          hoopler_agrip: "O"
+        }
+      }
+
+    }
+
+  },
+
+  "04": {
+
+    investigationId: "04",
+
+    landscape: "assets/landscape-4.png",
+
+    plants: ["P02", "P06", "P04"],
+
+    consumers: {
+
+      mupal_denkip: {
+        classification: "herbivore",
+        diet: {
+          P02: "B",
+          P04: "S"
+        }
+      },
+
+      mupal_zape: {
+        classification: "herbivore",
+        diet: {
+          P02: "S",
+          P06: "O",
+          P04: "S"
+        }
+      },
+
+      mupal_snin: {
+        classification: "herbivore",
+        diet: {
+          P02: "S",
+          P06: "B"
+        }
+      },
+
+      mupal_fush: {
+        classification: "omnivore",
+        diet: {
+          P04: "S",
+          mupal_snin: "O",
+          mupal_denkip: "S"
+        }
+      },
+
+      hoopler_bexil: {
+        classification: "carnivore",
+        diet: {
+          mupal_zape: "S",
+          mupal_denkip: "O"
+        }
+      },
+
+      hoopler_drebb: {
+        classification: "carnivore",
+        diet: {
+          mupal_fush: "B",
+          mupal_zape: "S",
+          hoopler_bexil: "S"
+        }
+      }
+
+    }
+
+  },
+
+  "05": {
+
+    investigationId: "05",
+
+    landscape: "assets/landscape-5.png",
+
+    plants: ["P05", "P08", "P07"],
+
+    consumers: {
+
+      mupal_byz: {
+        classification: "herbivore",
+        diet: {
+          P08: "B",
+          P07: "S"
+        }
+      },
+
+      mupal_molish: {
+        classification: "herbivore",
+        diet: {
+          P05: "O",
+          P08: "S",
+          P07: "S"
+        }
+      },
+
+      mupal_tabilly: {
+        classification: "omnivore",
+        diet: {
+          P07: "B",
+          mupal_byz: "S"
+        }
+      },
+
+      mupal_fush: {
+        classification: "omnivore",
+        diet: {
+          P05: "S",
+          mupal_molish: "S",
+          mupal_tabilly: "O"
+        }
+      },
+
+      hoopler_verfi: {
+        classification: "carnivore",
+        diet: {
+          mupal_byz: "S",
+          mupal_tabilly: "B",
+          mupal_fush: "S"
+        }
+      },
+
+      hoopler_zulka: {
+        classification: "carnivore",
+        diet: {
+          mupal_molish: "O",
+          mupal_fush: "S"
+        }
+      }
+
+    }
+
   }
 
 };
-   function inspectLathonerthInvestigation(investigationId) {
+
+function inspectLathonerthInvestigation(investigationId) {
 
   const data =
     LATHONERTH_INVESTIGATIONS[investigationId];
@@ -316,7 +577,11 @@ const LATHONERTH_INVESTIGATIONS = {
 
 }
 
-inspectLathonerthInvestigation("01");
+LATHONERTH_INVESTIGATION_IDS.forEach(
+  investigationId => {
+    inspectLathonerthInvestigation(investigationId);
+  }
+);
 function getOrCreateLathonerthInvestigation() {
 
   if (!day2ResearchRecord) return null;
