@@ -6912,6 +6912,121 @@ function renderRefuelTask(task) {
 }
 
 // Open the shared emergency repair panel.
+   /* ==========================================
+   DAY 2 — REPAIR MINIGAME ROTATION
+   ========================================== */
+
+function selectVariedRepairTask(eligibleTasks) {
+
+  if (!eligibleTasks.length) return null;
+
+  const repairTypes = [
+    ...new Set(
+      repairTaskBank.map(task => task.type)
+    )
+  ];
+
+  // Establish or restore the researcher's rotation.
+
+  day2ResearchRecord.repairRotation ??= {
+    remainingTypes: [],
+    lastType: null
+  };
+
+  const rotation =
+    day2ResearchRecord.repairRotation;
+
+  // Begin a new shuffled rotation when necessary.
+
+  if (!rotation.remainingTypes.length) {
+
+    rotation.remainingTypes =
+      shuffleAsteroidOptions([...repairTypes]);
+
+    // Prevent repetition across rotation boundaries.
+
+    if (
+      rotation.remainingTypes.length > 1 &&
+      rotation.remainingTypes[0] === rotation.lastType
+    ) {
+
+      rotation.remainingTypes.push(
+        rotation.remainingTypes.shift()
+      );
+
+    }
+
+  }
+
+  // Identify which minigame types are eligible.
+
+  const eligibleTypes = [
+    ...new Set(
+      eligibleTasks.map(task => task.type)
+    )
+  ];
+
+  // Prioritize types not yet used in this rotation.
+
+  let selectedType = rotation.remainingTypes.find(
+    type =>
+      eligibleTypes.includes(type) &&
+      type !== rotation.lastType
+  );
+
+  // If question-specific mappings restrict the
+  // selection, still avoid consecutive repetition
+  // whenever another eligible type exists.
+
+  if (!selectedType) {
+
+    const alternativeTypes = eligibleTypes.filter(
+      type => type !== rotation.lastType
+    );
+
+    selectedType = shuffleAsteroidOptions(
+      alternativeTypes.length
+        ? alternativeTypes
+        : eligibleTypes
+    )[0];
+
+  }
+
+  // Select an individual task of the chosen type.
+
+  const matchingTasks = eligibleTasks.filter(
+    task => task.type === selectedType
+  );
+
+  const completedRepairIds = new Set(
+    day2ResearchRecord.completedRepairTaskIds || []
+  );
+
+  const unusedTasks = matchingTasks.filter(
+    task => !completedRepairIds.has(task.id)
+  );
+
+  const selectionPool = unusedTasks.length
+    ? unusedTasks
+    : matchingTasks;
+
+  const selectedTask =
+    shuffleAsteroidOptions(selectionPool)[0];
+
+  if (!selectedTask) return null;
+
+  // Record the selection in the persistent rotation.
+
+  rotation.remainingTypes =
+    rotation.remainingTypes.filter(
+      type => type !== selectedType
+    );
+
+  rotation.lastType = selectedType;
+
+  return selectedTask.id;
+
+}
 async function openEmergencyRepairPanel() {
 
   // A repair must be associated with saved ship damage.
@@ -6960,29 +7075,8 @@ async function openEmergencyRepairPanel() {
       task => mappedRepairIds.includes(task.id)
     );
 
-    const completedRepairIds = new Set(
-      Array.isArray(day2ResearchRecord.completedRepairTaskIds)
-        ? day2ResearchRecord.completedRepairTaskIds
-        : []
-    );
-
-    // Prioritize repairs not previously completed.
-    const unusedTasks = eligibleTasks.filter(
-      task => !completedRepairIds.has(task.id)
-    );
-
-    // Permit repetition only when all eligible
-    // repairs have already been completed.
-    const selectionPool = unusedTasks.length > 0
-      ? unusedTasks
-      : eligibleTasks;
-
-    if (selectionPool.length > 0) {
-
-      selectedTaskId =
-        shuffleAsteroidOptions(selectionPool)[0].id;
-
-    }
+       selectedTaskId =
+      selectVariedRepairTask(eligibleTasks); 
 
   }
 
