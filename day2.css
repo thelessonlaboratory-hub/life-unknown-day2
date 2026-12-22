@@ -10587,3 +10587,23 @@ button.lathonerth-door-label {
   gap: 12px;
 
 }
+/* ========================================
+   LATHONERTH — PHASE 4B
+   LIVING ECOSYSTEM
+   ======================================== */
+
+.lathonerth-organism[data-group="mupal"],
+.lathonerth-organism[data-group="hoopler"] {
+
+  will-change: left, top, width;
+
+}
+
+.lathonerth-organism[data-group="mupal"] img,
+.lathonerth-organism[data-group="hoopler"] img {
+
+  will-change: transform;
+
+  transform-origin: center bottom;
+
+}
