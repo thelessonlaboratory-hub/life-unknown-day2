@@ -10607,3 +10607,45 @@ button.lathonerth-door-label {
   transform-origin: center bottom;
 
 }
+/* LATHONERTH — PHASE 5A COLLECTOR */
+#lathonerthCollectorRig {position:absolute;left:0;top:0;width:800px;height:900px;transform-origin:0 0;pointer-events:none;z-index: 1; }
+#lathonerthCollectorRig[hidden] {display:none!important;}
+#lathonerthObservationStage.collector-active {cursor:crosshair;}
+#lathonerthObservationStage.collector-held {cursor:default;}
+#lathonerthCollectorControl[aria-pressed="true"] {background:rgba(70,210,255,.16);}
+#lathonerthCollectorStatus {color:#a6eaff;}
+.collector-part {
+    position: absolute;
+    pointer-events: none;
+    user-select: none;
+}
+
+/* Collector body */
+
+#lu5-collector-body {
+    width: 460px;
+    left: 100px;
+    top: 10px;
+    z-index: 10;
+}
+
+/* Upper arm */
+
+#lu5-upper-arm {
+    width: 190px;
+    left: 352px;
+    top: 165px;
+    transform-origin: 25% 28%;
+    z-index: 20;
+}
+
+/* Lower arm */
+
+#lu5-lower-arm {
+    width: 220px;
+    left: 411px;
+    top: 220px;
+    transform-origin: 35% 62%;
+    transform: rotate(-105deg) scaleX(-1);
+    z-index: 30;
+}
