@@ -8901,6 +8901,625 @@ function resumeLathonerthEcosystem() {
   lathonerthFrozenAnimals.clear();
 
 }
+   // LATHONERTH — PHASE 5A COLLECTOR
+const lathonerthCollector = (() => {
+  const stage = document.getElementById("lathonerthObservationStage");
+  const rig = document.getElementById("lathonerthCollectorRig");
+  const button = document.getElementById("lathonerthCollectorControl");
+  const status = document.getElementById("lathonerthCollectorStatus");
+  const upperArm = document.getElementById("lu5-upper-arm");
+  const lowerArm = document.getElementById("lu5-lower-arm");
+  const nozzleAssembly = document.getElementById("lu5-nozzle-assembly");
+  const shoulderControl = {value:0};
+  const elbowControl = {value:0};
+  const extensionControl = {value:0};
+function rotatePoint(x, y, angle) {
+
+    const radians = angle * Math.PI / 180;
+
+    return {
+        x: x * Math.cos(radians) - y * Math.sin(radians),
+        y: x * Math.sin(radians) + y * Math.cos(radians)
+    };
+
+}
+function updateHose(newElbow, shoulderAngle, elbowAngle) {
+
+    const totalAngle = shoulderAngle + elbowAngle;
+
+    // Lower arm socket relative to elbow pivot
+
+    const socketOffset = rotatePoint(
+        -(0.75 - 0.35) * lowerArm.offsetWidth,
+        (0.30 - 0.62) * lowerArm.offsetHeight,
+        -105 + totalAngle
+    );
+
+    const start = {
+        x: newElbow.x + socketOffset.x,
+        y: newElbow.y + socketOffset.y
+    };
+
+    // Nozzle socket relative to nozzle pivot
+
+    const nozzleOffset = rotatePoint(
+        -0.06 * nozzleAssembly.offsetWidth,
+        0.12 * nozzleAssembly.offsetHeight,
+        totalAngle
+    );
+
+    const end = {
+        x: parseFloat(nozzleAssembly.style.left)
+            + nozzleAssembly.offsetWidth * 0.5
+            + nozzleOffset.x,
+
+        y: parseFloat(nozzleAssembly.style.top)
+            + nozzleOffset.y
+    };
+
+    // Create a curved hose that follows both sockets
+
+    const startDirection = rotatePoint(
+        -0.40, 0.92, totalAngle
+    );
+
+    const endDirection = rotatePoint(
+        0, 1, totalAngle
+    );
+
+    const distance = Math.hypot(
+        end.x - start.x,
+        end.y - start.y
+    );
+
+    const bendLength = distance * 0.4;
+
+    const path = `
+        M ${start.x} ${start.y}
+
+        C ${start.x + startDirection.x * bendLength}
+          ${start.y + startDirection.y * bendLength},
+
+          ${end.x - endDirection.x * bendLength}
+          ${end.y - endDirection.y * bendLength},
+
+          ${end.x} ${end.y}
+    `;
+
+    const guide = document.getElementById("lu5-hose-guide");
+    const core = document.getElementById("lu5-hose-core");
+    const segments = document.getElementById("lu5-hose-segments");
+
+    guide.setAttribute("d", path);
+    core.setAttribute("d", path);
+
+    segments.replaceChildren();
+
+    const length = guide.getTotalLength();
+
+    if (length < 1) return;
+
+    const spacing = 7;
+    const segmentCount = Math.max(
+        1, Math.ceil(length / spacing)
+    );
+
+    const svgNS = "http://www.w3.org/2000/svg";
+
+    for (let i = 0; i < segmentCount; i++) {
+
+        const position =
+            (i + 0.5) * length / segmentCount;
+
+        const point = guide.getPointAtLength(position);
+
+        const before = guide.getPointAtLength(
+            Math.max(0, position - 1)
+        );
+
+        const after = guide.getPointAtLength(
+            Math.min(length, position + 1)
+        );
+
+let angle = Math.atan2(
+    after.y - before.y,
+    after.x - before.x
+) * 180 / Math.PI - 90;
+
+// Align the bottom ring with the nozzle collar
+
+if (i === segmentCount - 1) {
+    angle = totalAngle - 12;
+}
+
+        const rib = document.createElementNS(svgNS, "g");
+
+        rib.setAttribute(
+            "transform",
+            `translate(${point.x} ${point.y}) rotate(${angle})`
+        );
+
+// Metallic raised rib
+
+const isFirst = i === 0;
+const isLast = i === segmentCount - 1;
+
+let metal;
+
+if (isFirst || isLast) {
+
+    // Contoured terminal rings
+
+    metal = document.createElementNS(svgNS, "path");
+
+    if (isFirst) {
+
+        metal.setAttribute(
+            "d",
+            "M -21 0 Q 0 -17 21 0 Q 0 6 -21 0 Z"
+        );
+
+    } else {
+
+        metal.setAttribute(
+            "d",
+            "M -21 0 Q 0 -6 21 0 Q 0 6 -21 0 Z"
+        );
+
+    }
+
+} else {
+
+    // Standard intermediate rings
+
+    metal = document.createElementNS(svgNS, "rect");
+
+    metal.setAttribute("x", "-21");
+    metal.setAttribute("y", "-3");
+    metal.setAttribute("width", "42");
+    metal.setAttribute("height", "6");
+    metal.setAttribute("rx", "2.5");
+
+}
+
+metal.setAttribute("fill", "url(#lu5-rib-metal)");
+metal.setAttribute("stroke", "#40384c");
+metal.setAttribute("stroke-width", "0.7");
+
+rib.appendChild(metal);
+
+        // Subtle curved reflection
+
+        const highlight = document.createElementNS(
+            svgNS, "path"
+        );
+
+        if (isFirst) {
+
+    highlight.setAttribute(
+        "d", "M -17 -1 Q 0 -12 17 -1"
+    );
+
+} else if (isLast) {
+
+    highlight.setAttribute(
+        "d", "M -17 1 Q 0 4 17 1"
+    );
+
+} else {
+
+    highlight.setAttribute(
+        "d", "M -17 -1.8 Q 0 0 17 -1.8"
+    );
+
+}
+
+        highlight.setAttribute("fill", "none");
+        highlight.setAttribute("stroke", "#e2daef");
+        highlight.setAttribute("stroke-opacity", "0.5");
+        highlight.setAttribute("stroke-width", "0.8");
+
+        rib.appendChild(highlight);
+
+        segments.appendChild(rib);
+
+    }
+
+}
+/* Calculate the nozzle opening position */
+
+function getNozzleOpening() {
+
+    const totalAngle =
+        Number(shoulderControl.value) +
+        Number(elbowControl.value);
+
+    const pivotX =
+        parseFloat(nozzleAssembly.style.left) +
+        nozzleAssembly.offsetWidth * 0.5;
+
+    const pivotY =
+        parseFloat(nozzleAssembly.style.top);
+
+    const openingOffset = rotatePoint(
+        0,
+        nozzleAssembly.offsetHeight * 0.85,
+        totalAngle
+    );
+
+    return {
+        x: pivotX + openingOffset.x,
+        y: pivotY + openingOffset.y,
+        angle: totalAngle
+    };
+
+}
+
+/* Mathematical collector geometry */
+
+function calculateNozzlePosition(
+    shoulderAngle,
+    elbowAngle,
+    extension
+) {
+
+    const shoulderPivot = {
+        x: 352 + upperArm.offsetWidth * 0.25,
+        y: 165 + upperArm.offsetHeight * 0.28
+    };
+
+    const elbowPivot = {
+        x: 411 + lowerArm.offsetWidth * 0.35,
+        y: 220 + lowerArm.offsetHeight * 0.62
+    };
+
+    const nozzlePivot = {
+        x: 425 + nozzleAssembly.offsetWidth * 0.5,
+        y: 440
+    };
+
+    const upperOffset = rotatePoint(
+        elbowPivot.x - shoulderPivot.x,
+        elbowPivot.y - shoulderPivot.y,
+        shoulderAngle
+    );
+
+    const lowerOffset = rotatePoint(
+        nozzlePivot.x - elbowPivot.x,
+        nozzlePivot.y - elbowPivot.y
+            + extension
+            + nozzleAssembly.offsetHeight * 0.85,
+        shoulderAngle + elbowAngle
+    );
+
+    return {
+        x: shoulderPivot.x
+            + upperOffset.x
+            + lowerOffset.x,
+
+        y: shoulderPivot.y
+            + upperOffset.y
+            + lowerOffset.y
+    };
+
+}
+
+
+/* Inverse kinematics solver */
+/* Calculate optimal hose extension */
+
+function calculateOptimalExtension(
+    targetX,
+    targetY,
+    shoulderAngle,
+    elbowAngle
+) {
+
+    const base = calculateNozzlePosition(
+        shoulderAngle,
+        elbowAngle,
+        0
+    );
+
+    const direction = rotatePoint(
+        0,
+        1,
+        shoulderAngle + elbowAngle
+    );
+
+    const dx = targetX - base.x;
+    const dy = targetY - base.y;
+
+    const extension =
+        dx * direction.x +
+        dy * direction.y;
+
+    return Math.round(
+        Math.max(0, Math.min(150, extension))
+    );
+
+}
+function solveIK(targetX, targetY) {
+
+    const currentShoulder =
+        Number(shoulderControl.value);
+
+    const currentElbow =
+        Number(elbowControl.value);
+
+    const currentExtension =
+        Number(extensionControl.value);
+
+    let best = null;
+
+    function evaluate(shoulder, elbow, extension) {
+
+        const position = calculateNozzlePosition(
+            shoulder,
+            elbow,
+            extension
+        );
+
+        const distance = Math.hypot(
+            targetX - position.x,
+            targetY - position.y
+        );
+
+        // Prefer configurations close to the current pose
+
+        const movement =
+            Math.abs(shoulder - currentShoulder) * 0.05
+            + Math.abs(elbow - currentElbow) * 0.05
+            + Math.abs(extension - currentExtension) * 0.02;
+
+        const score = distance + movement;
+
+        if (best === null || score < best.score) {
+
+            best = {
+                shoulder,
+                elbow,
+                extension,
+                distance,
+                score
+            };
+
+        }
+
+    }
+
+    // Include the current configuration
+
+    evaluate(
+        currentShoulder,
+        currentElbow,
+        currentExtension
+    );
+
+// Optimized coarse search
+
+for (let s = -45; s <= 45; s += 5) {
+
+    for (let e = -60; e <= 60; e += 5) {
+
+        const h = calculateOptimalExtension(
+            targetX,
+            targetY,
+            s,
+            e
+        );
+
+        evaluate(s, e, h);
+
+    }
+
+}
+// Refine the best configuration
+
+const coarse = { ...best };
+
+for (
+    let s = Math.max(-45, coarse.shoulder - 5);
+    s <= Math.min(45, coarse.shoulder + 5);
+    s++
+) {
+
+    for (
+        let e = Math.max(-60, coarse.elbow - 5);
+        e <= Math.min(60, coarse.elbow + 5);
+        e++
+    ) {
+
+        const h = calculateOptimalExtension(
+            targetX,
+            targetY,
+            s,
+            e
+        );
+
+        evaluate(s, e, h);
+
+    }
+
+}
+
+    return best;
+
+}
+
+function updateCollector() {
+
+    const shoulderAngle = Number(shoulderControl.value);
+    const elbowAngle = Number(elbowControl.value);
+const extension = Number(extensionControl.value);
+
+extensionValue.textContent = extension + " px";
+
+
+
+
+    // Approved resting positions
+
+    const upperRest = { x: 352, y: 165 };
+    const lowerRest = { x: 411, y: 220 };
+    const nozzleRest = { x: 425, y: 440 };
+
+    // Calculate shoulder pivot
+
+    const shoulderPivot = {
+        x: upperRest.x + upperArm.offsetWidth * 0.25,
+        y: upperRest.y + upperArm.offsetHeight * 0.28
+    };
+
+    // Calculate resting elbow pivot
+
+    const elbowPivot = {
+        x: lowerRest.x + lowerArm.offsetWidth * 0.35,
+        y: lowerRest.y + lowerArm.offsetHeight * 0.62
+    };
+
+    // Rotate upper arm
+
+    upperArm.style.transform =
+        `rotate(${shoulderAngle}deg)`;
+
+    // Move elbow around shoulder
+
+    const rotatedElbow = rotatePoint(
+        elbowPivot.x - shoulderPivot.x,
+        elbowPivot.y - shoulderPivot.y,
+        shoulderAngle
+    );
+
+    const newElbow = {
+        x: shoulderPivot.x + rotatedElbow.x,
+        y: shoulderPivot.y + rotatedElbow.y
+    };
+
+    lowerArm.style.left =
+        newElbow.x - lowerArm.offsetWidth * 0.35 + "px";
+
+    lowerArm.style.top =
+        newElbow.y - lowerArm.offsetHeight * 0.62 + "px";
+
+    // Rotate lower arm
+
+    lowerArm.style.transform =
+        `rotate(${-105 + shoulderAngle + elbowAngle}deg) scaleX(-1)`;
+
+    // Move nozzle with lower arm
+
+    const nozzlePivot = {
+        x: nozzleRest.x + nozzleAssembly.offsetWidth * 0.5,
+        y: nozzleRest.y
+    };
+
+    const rotatedNozzle = rotatePoint(
+        nozzlePivot.x - elbowPivot.x,
+        nozzlePivot.y - elbowPivot.y,
+        shoulderAngle + elbowAngle
+    );
+
+ // Calculate hose extension in the current direction
+
+const extensionOffset = rotatePoint(
+    0,
+    extension,
+    shoulderAngle + elbowAngle
+);
+
+// Position the nozzle
+
+nozzleAssembly.style.left =
+    newElbow.x + rotatedNozzle.x
+    + extensionOffset.x
+    - nozzleAssembly.offsetWidth * 0.5 + "px";
+
+nozzleAssembly.style.top =
+    newElbow.y + rotatedNozzle.y
+    + extensionOffset.y + "px";
+
+    nozzleAssembly.style.transformOrigin = "50% 0%";
+
+    nozzleAssembly.style.transform =
+        `rotate(${shoulderAngle + elbowAngle}deg)`;
+
+    updateHose(newElbow, shoulderAngle, elbowAngle);
+
+
+}
+
+  let active = false, held = false, frame = null, target = null;
+  let scale = 1, bodyX = 0, bodyY = 0, pose = null, last = null;
+  function layout() {
+    scale = stage.clientHeight / 850;
+    bodyY = -45 * scale;
+    rig.style.transform = `translate(${bodyX}px, ${bodyY}px) scale(${scale})`;
+  }
+  function approach(a,b,step) {return a + Math.sign(b-a)*Math.min(Math.abs(b-a),step);}
+  function tick(now) {
+    if (!active) return;
+    const dt = last === null ? 1 : Math.min(3,(now-last)/16.667);
+    last = now;
+    layout();
+    if (!held && target) {
+      const desiredX = target.x - 477.5 * scale;
+      bodyX = approach(bodyX, desiredX, 8*scale*dt);
+      layout();
+      pose = solveIK((target.x-bodyX)/scale,(target.y-bodyY)/scale);
+      const s = approach(Number(shoulderControl.value),pose.shoulder,3*dt);
+      const e = approach(Number(elbowControl.value),pose.elbow,4*dt);
+      const h = approach(Number(extensionControl.value),pose.extension,6*dt);
+      if(s!==shoulderControl.value || e!==elbowControl.value || h!==extensionControl.value){
+        shoulderControl.value=s; elbowControl.value=e; extensionControl.value=h;
+        updateCollector();
+      }
+    }
+    frame=requestAnimationFrame(tick);
+  }
+  function stop(){
+    active=false; held=false; target=null; pose=null; last=null;
+    if(frame!==null) cancelAnimationFrame(frame);
+    frame=null; rig.hidden=true;
+    stage.classList.remove("collector-active","collector-held");
+    button.setAttribute("aria-pressed","false");
+    status.textContent="Activate collector";
+  }
+  function start(){
+    stop(); active=true; rig.hidden=false;
+    shoulderControl.value=0; elbowControl.value=0; extensionControl.value=0;
+    scale=stage.clientHeight/850;
+    bodyX=stage.clientWidth/2-477.5*scale;
+    layout(); updateCollector();
+    stage.classList.add("collector-active");
+    button.setAttribute("aria-pressed","true");
+    status.textContent="Tracking — click to hold";
+    frame=requestAnimationFrame(tick);
+  }
+  function track(event){
+    if(!active || held || event.target.closest("button")) return;
+    const bounds=stage.getBoundingClientRect();
+    const y=event.clientY-bounds.top;
+    if(y>bounds.height*.77){target=null;return;}
+    target={x:event.clientX-bounds.left,y};
+  }
+  stage.addEventListener("pointermove",track);
+  stage.addEventListener("pointerleave",()=>{target=null;});
+  stage.addEventListener("click",event=>{
+    if(!active || event.target.closest("button"))return;
+    const bounds=stage.getBoundingClientRect();
+    if(event.clientY-bounds.top>bounds.height*.77)return;
+    held=!held; target=null;
+    stage.classList.toggle("collector-held",held);
+    status.textContent=held?"Paused — click to resume":"Tracking — click to hold";
+    if(!held)track(event);
+  });
+  button.addEventListener("click",()=>active?stop():start());
+  // Recalculate the resting geometry once images are loaded.
+  rig.querySelectorAll("img").forEach(img=>img.addEventListener("load",()=>{if(active)updateCollector();}));
+  return {stop};
+})();
+
 function openLathonerthScreen(screenId) {
 
   if (
@@ -8946,9 +9565,14 @@ function openLathonerthScreen(screenId) {
 
   recordLathonerthRoomVisit(screenId);
 
-  // Stop any previous ecosystem animation.
+// Deactivate the robotic collector.
 
-  stopLathonerthEcosystem();
+lathonerthCollector.stop();
+
+
+// Stop any previous ecosystem animation.
+
+stopLathonerthEcosystem();
 
 
   // Prepare the destination research room.
