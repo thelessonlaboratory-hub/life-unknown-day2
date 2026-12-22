@@ -2817,7 +2817,77 @@
     <div class="lathonerth-organism-layer"
          id="lathonerthOrganismLayer">
     </div>
+<div id="lathonerthCollectorRig" aria-hidden="true" hidden>
 
+
+
+    <img
+        id="lu5-collector-body"
+        class="collector-part"
+        src="assets/collector-body.png"
+    >
+
+    <img
+        id="lu5-upper-arm"
+        class="collector-part"
+        src="assets/upper-arm.png"
+    >
+
+    <img
+        id="lu5-lower-arm"
+        class="collector-part"
+        src="assets/lower-arm.png"
+    >
+<svg id="lu5-collector-hose"
+     viewBox="0 0 800 900">
+
+    <defs>
+
+        <linearGradient id="lu5-rib-metal"
+                        x1="0%" y1="0%"
+                        x2="100%" y2="0%">
+
+            <stop offset="0%" stop-color="#30283e"/>
+            <stop offset="18%" stop-color="#777085"/>
+            <stop offset="38%" stop-color="#c5bfd4"/>
+            <stop offset="55%" stop-color="#a39bb5"/>
+            <stop offset="80%" stop-color="#62596f"/>
+            <stop offset="100%" stop-color="#30283e"/>
+
+        </linearGradient>
+
+    </defs>
+
+    <path id="lu5-hose-core"
+          fill="none"
+          stroke="#302a3c"
+          stroke-width="36"
+          stroke-linecap="butt"/>
+
+    <path id="lu5-hose-guide"
+          fill="none"
+          stroke="none"/>
+
+    <g id="lu5-hose-segments"></g>
+
+</svg>
+    <div id="lu5-nozzle-assembly">
+
+        <img
+            id="lu5-nozzle-bottom"
+            class="collector-part"
+            src="assets/bottom-of-nozzle.png"
+        >
+
+        <img
+            id="lu5-nozzle"
+            class="collector-part"
+            src="assets/nozzle.png"
+        >
+
+    </div>
+
+</div>
     <img class="lathonerth-observation-frame"
          src="assets/observation-window.png"
          alt=""
@@ -2825,10 +2895,13 @@
 
     <button type="button"
             class="lathonerth-observation-control collector-control"
-            id="lathonerthCollectorControl"
-            disabled>
+id="lathonerthCollectorControl"
+            aria-pressed="false">
 
       <strong>SPECIMEN COLLECTOR</strong>
+		<span id="lathonerthCollectorStatus">
+  Activate collector
+</span>
 
       <span id="lathonerthCollectionCounter">
         0 / 9 specimens collected
