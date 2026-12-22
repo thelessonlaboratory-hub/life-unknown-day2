@@ -10649,3 +10649,51 @@ button.lathonerth-door-label {
     transform: rotate(-105deg) scaleX(-1);
     z-index: 30;
 }
+/* Nozzle assembly */
+
+#lu5-nozzle-assembly {
+    position: absolute;
+    width: 105px;
+    aspect-ratio: 1;
+    left: 425px;
+    top: 440px;
+    z-index: 40;
+}
+
+#lu5-nozzle-bottom {
+    width: 100%;
+    left: 0;
+    top: 0;
+    z-index: 1;
+}
+
+#lu5-nozzle {
+    width: 100%;
+    left: 0;
+    top: 0;
+    z-index: 3;
+}
+
+
+/* Flexible collector hose */
+
+#lu5-collector-hose {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 45;
+    overflow: visible;
+}
+
+
+/* Collector console spacing */
+
+#lathonerthCollectorControl {
+    gap: 0.12cqw;
+}
+
+#lathonerthCollectorStatus {
+    font-size: clamp(7px, 1.05cqw, 13px);
+}
