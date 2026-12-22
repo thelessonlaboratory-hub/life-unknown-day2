@@ -6,8 +6,8 @@
   <title>Life Unknown | Day 2</title>
 <!-- Cache busting: increment version numbers
      when publishing updated CSS or JS files. -->
-<link rel="stylesheet" href="day2.css?v=4">
-<script src="day2.js?v=16" defer></script>
+<link rel="stylesheet" href="day2.css?v=5">
+<script src="day2.js?v=20" defer></script>
 </head>
 
 <body>
@@ -2681,7 +2681,24 @@
 
       <img src="assets/hallway-entrance.png"
            alt="Three research laboratory entrances">
+<div class="lathonerth-door-statuses">
 
+  <span class="lathonerth-door-status"
+        id="lathonerthObservationStatus">
+    NOT YET ACCESSED
+  </span>
+
+  <span class="lathonerth-door-status"
+        id="lathonerthAnalysisStatus">
+    NOT YET ACCESSED
+  </span>
+
+  <span class="lathonerth-door-status"
+        id="lathonerthModelingStatus">
+    NOT YET ACCESSED
+  </span>
+
+</div>
       <div class="lathonerth-door-hotspots">
 
         <button type="button"
@@ -2787,14 +2804,54 @@
 
   </header>
 
-  <section class="lathonerth-room-workspace"
-           id="lathonerthObservationWorkspace">
+<section class="lathonerth-room-workspace"
+         id="lathonerthObservationWorkspace">
 
-    <h1>OBSERVATION &amp; COLLECTION ROOM</h1>
+  <div class="lathonerth-observation-stage"
+       id="lathonerthObservationStage">
 
-    <p>Observation and collection systems awaiting installation.</p>
+    <img class="lathonerth-observation-landscape"
+         id="lathonerthObservationLandscape"
+         alt="Lathonerth ecosystem">
 
-  </section>
+    <div class="lathonerth-organism-layer"
+         id="lathonerthOrganismLayer">
+    </div>
+
+    <img class="lathonerth-observation-frame"
+         src="assets/observation-window.png"
+         alt=""
+         aria-hidden="true">
+
+    <button type="button"
+            class="lathonerth-observation-control collector-control"
+            id="lathonerthCollectorControl"
+            disabled>
+
+      <strong>SPECIMEN COLLECTOR</strong>
+
+      <span id="lathonerthCollectionCounter">
+        0 / 9 specimens collected
+      </span>
+
+    </button>
+
+    <button type="button"
+            class="lathonerth-observation-control feeding-control"
+            id="lathonerthFeedingControl"
+            disabled>
+
+      <strong>OBSERVE NATURAL FEEDING BEHAVIOR</strong>
+
+      <span id="lathonerthObservationStatusMessage">
+        Observation system ready
+      </span>
+
+    </button>
+
+  </div>
+
+</section>
 
 </main>
 
