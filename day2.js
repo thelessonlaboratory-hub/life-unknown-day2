@@ -707,7 +707,15 @@ function initializeLathonerthProgress() {
   investigation.progress ??= {};
 
   const progress = investigation.progress;
+  // Persistent research room visitation.
 
+  progress.visitedRooms ??= {};
+
+  progress.visitedRooms.observation ??= false;
+
+  progress.visitedRooms.analysis ??= false;
+
+  progress.visitedRooms.modeling ??= false;
   // Observation and Collection Room.
 
   progress.collectedSpecimens ??= [];
@@ -7741,7 +7749,474 @@ const LATHONERTH_ENTRY_SCREEN_IDS = [
 ];
 
 let lathonerthDialogueTimer = null;
+/* ==========================================
+   LATHONERTH — PHASE 4A
+   SHARED ORGANISM ASSETS
+   ========================================== */
 
+const SHARED_ORGANISM_ASSET_BASE =
+  "https://thelessonlaboratory-hub.github.io/Alien-Biodiversity-DAY-ONE/assets/";
+
+
+function getLathonerthOrganismImage(organismId) {
+
+  return `${SHARED_ORGANISM_ASSET_BASE}${organismId}.png`;
+
+}
+
+
+/* ==========================================
+   RESEARCH ROOM VISITATION
+   ========================================== */
+
+const LATHONERTH_ROOM_KEYS = {
+
+  lathonerthObservationRoom: "observation",
+
+  lathonerthAnalysisRoom: "analysis",
+
+  lathonerthModelingRoom: "modeling"
+
+};
+
+
+function recordLathonerthRoomVisit(screenId) {
+
+  const roomKey = LATHONERTH_ROOM_KEYS[screenId];
+
+  if (!roomKey) return;
+
+  const progress = initializeLathonerthProgress();
+
+  if (!progress) return;
+
+  progress.visitedRooms[roomKey] = true;
+
+  saveDay2ResearchRecord();
+
+}
+
+
+/* ==========================================
+   RESEARCH HALLWAY STATUS DISPLAYS
+   ========================================== */
+
+function getLathonerthRoomStatus(roomKey) {
+
+  const progress =
+    day2ResearchRecord?.lathonerth?.progress;
+
+  if (!progress) return "not-accessed";
+
+  // Observation and analysis completion
+  // criteria will be connected when their
+  // research systems are implemented.
+
+  if (
+    roomKey === "modeling" &&
+    progress.model?.verified === true
+  ) {
+
+    return "complete";
+
+  }
+
+  if (progress.visitedRooms?.[roomKey]) {
+
+    return "in-progress";
+
+  }
+
+  return "not-accessed";
+
+}
+
+
+function updateLathonerthHallwayStatuses() {
+
+  const statusLabels = {
+
+    "not-accessed": "NOT YET ACCESSED",
+
+    "in-progress": "RESEARCH IN PROGRESS",
+
+    "complete": "RESEARCH COMPLETE"
+
+  };
+
+  const statusElements = {
+
+    observation: "lathonerthObservationStatus",
+
+    analysis: "lathonerthAnalysisStatus",
+
+    modeling: "lathonerthModelingStatus"
+
+  };
+
+  Object.entries(statusElements).forEach(
+    ([roomKey, elementId]) => {
+
+      const element =
+        document.getElementById(elementId);
+
+      if (!element) return;
+
+      const status =
+        getLathonerthRoomStatus(roomKey);
+
+      element.dataset.status = status;
+
+      element.textContent = statusLabels[status];
+
+    }
+  );
+
+}
+
+
+/* ==========================================
+   OBSERVATION ROOM — STATIC ECOSYSTEM
+   ========================================== */
+
+
+/*
+  Coordinates are percentages of the entire
+  observation stage.
+
+  x = horizontal center of organism
+  y = ground contact point
+
+  Plants occupy slots 0–2.
+  Mupals occupy slots 3–6.
+  Hooplers occupy slots 7–8.
+
+  These are initial placement coordinates,
+  not movement boundaries.
+*/
+
+
+const LATHONERTH_INITIAL_POSITIONS = {
+
+  "01": [
+
+    [17, 64],
+    [47, 49],
+    [81, 66],
+
+    [29, 49],
+    [39, 69],
+    [62, 59],
+    [72, 44],
+
+    [14, 45],
+    [88, 53]
+
+  ],
+
+  "02": [
+
+    [15, 66],
+    [49, 69],
+    [84, 65],
+
+    [28, 57],
+    [37, 70],
+    [64, 66],
+    [75, 55],
+
+    [12, 48],
+    [89, 48]
+
+  ],
+
+  "03": [
+
+    [16, 64],
+    [47, 51],
+    [83, 67],
+
+    [28, 48],
+    [36, 69],
+    [62, 62],
+    [72, 45],
+
+    [13, 44],
+    [89, 57]
+
+  ],
+
+  "04": [
+
+    [16, 65],
+    [49, 48],
+    [83, 66],
+
+    [28, 48],
+    [38, 69],
+    [62, 59],
+    [73, 45],
+
+    [12, 44],
+    [88, 52]
+
+  ],
+
+  "05": [
+
+    [16, 65],
+    [48, 50],
+    [82, 67],
+
+    [28, 49],
+    [38, 69],
+    [63, 61],
+    [73, 45],
+
+    [13, 44],
+    [88, 54]
+
+  ]
+
+};
+
+
+/* Determine the organism's biological group. */
+
+function getLathonerthOrganismGroup(organismId) {
+
+  if (organismId.startsWith("mupal_")) {
+
+    return "mupal";
+
+  }
+
+  if (organismId.startsWith("hoopler_")) {
+
+    return "hoopler";
+
+  }
+
+  return "plant";
+
+}
+
+
+/* Initial organism display widths,
+   expressed as percentages of stage width. */
+
+function getLathonerthOrganismBaseWidth(organismId) {
+
+  const group =
+    getLathonerthOrganismGroup(organismId);
+
+  if (group === "mupal") return 10;
+
+  if (group === "hoopler") return 8;
+
+  // Creeping plants have wider growth forms.
+
+  if (
+    ["P08", "P09", "P10"].includes(organismId)
+  ) {
+
+    return 13;
+
+  }
+
+  return 9;
+
+}
+
+
+/* Organisms farther away appear slightly smaller. */
+
+function getLathonerthPerspectiveScale(y) {
+
+  const depth = Math.max(
+    0,
+    Math.min(1, (y - 44) / 26)
+  );
+
+  return 0.75 + depth * 0.25;
+
+}
+
+
+/* Position and scale an organism. */
+
+function positionLathonerthOrganism(
+  element,
+  x,
+  y
+) {
+
+  const organismId = element.dataset.organismId;
+
+  const baseWidth =
+    getLathonerthOrganismBaseWidth(organismId);
+
+  const perspective =
+    getLathonerthPerspectiveScale(y);
+
+  element.style.left = `${x}%`;
+
+  element.style.top = `${y}%`;
+
+  element.style.width =
+    `${baseWidth * perspective}%`;
+
+  // Organisms closer to the foreground
+  // appear in front of more distant organisms.
+
+  element.style.zIndex = String(
+    Math.round(y * 10)
+  );
+
+  element.dataset.x = String(x);
+
+  element.dataset.y = String(y);
+
+}
+
+
+/* ==========================================
+   BUILD THE OBSERVATION ROOM
+   ========================================== */
+
+function renderLathonerthObservationRoom() {
+
+  const data = getActiveLathonerthData();
+
+  const progress = initializeLathonerthProgress();
+
+  if (!data || !progress) return;
+
+  const landscape = document.getElementById(
+    "lathonerthObservationLandscape"
+  );
+
+  const organismLayer = document.getElementById(
+    "lathonerthOrganismLayer"
+  );
+
+  if (!landscape || !organismLayer) return;
+
+
+  // Install the assigned investigation landscape.
+
+  landscape.src = data.landscape;
+
+
+  // Clear any previously rendered organisms.
+
+  organismLayer.replaceChildren();
+
+
+  // Group organisms into consistent placement slots.
+
+  const allIds = getLathonerthOrganismIds(data);
+
+  const organismIds = [
+
+    ...allIds.filter(id =>
+      getLathonerthOrganismGroup(id) === "plant"
+    ),
+
+    ...allIds.filter(id =>
+      getLathonerthOrganismGroup(id) === "mupal"
+    ),
+
+    ...allIds.filter(id =>
+      getLathonerthOrganismGroup(id) === "hoopler"
+    )
+
+  ];
+
+
+  const positions =
+    LATHONERTH_INITIAL_POSITIONS[data.investigationId];
+
+
+  if (!positions) {
+
+    console.error(
+      "Missing Lathonerth initial positions:",
+      data.investigationId
+    );
+
+    return;
+
+  }
+
+
+  // Populate the ecosystem.
+
+  organismIds.forEach((organismId, index) => {
+
+    const [x, y] = positions[index];
+
+    const organism = document.createElement("div");
+
+    organism.className = "lathonerth-organism";
+
+    organism.dataset.organismId = organismId;
+
+    organism.dataset.group =
+      getLathonerthOrganismGroup(organismId);
+
+
+    const image = document.createElement("img");
+
+    image.src =
+      getLathonerthOrganismImage(organismId);
+
+    // Do not reveal scientific identities
+    // before students identify the organisms.
+
+    image.alt = "Alien organism";
+
+    image.draggable = false;
+
+
+    image.addEventListener("error", () => {
+
+      console.error(
+        "Unable to load Lathonerth organism:",
+        organismId,
+        image.src
+      );
+
+    });
+
+
+    organism.appendChild(image);
+
+    positionLathonerthOrganism(
+      organism,
+      x,
+      y
+    );
+
+    organismLayer.appendChild(organism);
+
+  });
+
+
+  // Restore the saved collection counter.
+
+  const counter = document.getElementById(
+    "lathonerthCollectionCounter"
+  );
+
+  if (counter) {
+
+    counter.textContent =
+      `${progress.collectedSpecimens.length} / ${organismIds.length} specimens collected`;
+
+  }
+
+}
 function openLathonerthScreen(screenId) {
 
   if (
@@ -7782,6 +8257,29 @@ function openLathonerthScreen(screenId) {
     }
 
   });
+
+  // Record research room visitation.
+
+  recordLathonerthRoomVisit(screenId);
+
+
+  // Prepare the destination research room.
+
+  if (screenId === "lathonerthObservationRoom") {
+
+    renderLathonerthObservationRoom();
+
+  }
+
+
+  // Refresh hallway research status displays.
+
+  if (screenId === "lathonerthHallway") {
+
+    updateLathonerthHallwayStatuses();
+
+  }
+
 
   // Persist the student's current location.
 
