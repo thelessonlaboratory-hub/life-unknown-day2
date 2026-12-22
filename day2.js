@@ -8217,6 +8217,690 @@ function renderLathonerthObservationRoom() {
   }
 
 }
+   /* ==========================================
+   LATHONERTH — PHASE 4B
+   LIVING ECOSYSTEM ENGINE
+   ========================================== */
+
+let lathonerthAnimationFrame = null;
+
+let lathonerthLastFrameTime = null;
+
+const lathonerthAnimalMotion = new Map();
+
+const lathonerthFrozenAnimals = new Set();
+
+
+/* ==========================================
+   LANDSCAPE MOVEMENT TERRITORIES
+   ========================================== */
+
+/*
+  Each pair defines the maximum horizontal
+  and vertical excursion from an animal's
+  original position.
+
+  Order:
+  Four Mupals, followed by two Hooplers.
+
+  Values are percentages of stage dimensions.
+*/
+
+
+const LATHONERTH_MOVEMENT_TERRITORIES = {
+
+  "01": [
+    [8, 4],
+    [9, 3],
+    [8, 5],
+    [7, 4],
+    [4, 4],
+    [4, 5]
+  ],
+
+  "02": [
+    [4, 2],
+    [5, 2],
+    [4, 2],
+    [4, 2],
+    [3, 2],
+    [3, 2]
+  ],
+
+  "03": [
+    [5, 3],
+    [6, 2],
+    [5, 3],
+    [4, 2],
+    [3, 3],
+    [3, 3]
+  ],
+
+  "04": [
+    [9, 4],
+    [10, 3],
+    [9, 5],
+    [8, 4],
+    [4, 5],
+    [4, 5]
+  ],
+
+  "05": [
+    [6, 3],
+    [7, 3],
+    [7, 4],
+    [6, 3],
+    [3, 3],
+    [3, 4]
+  ]
+
+};
+
+
+/* ==========================================
+   MOVEMENT UTILITIES
+   ========================================== */
+
+function lathonerthRandom(min, max) {
+
+  return min + Math.random() * (max - min);
+
+}
+
+
+function lathonerthClamp(value, min, max) {
+
+  return Math.max(min, Math.min(max, value));
+
+}
+
+
+function lathonerthEase(t) {
+
+  return t * t * (3 - 2 * t);
+
+}
+
+
+/* ==========================================
+   ANIMAL MOVEMENT STATE
+   ========================================== */
+
+function createLathonerthAnimalMotion(
+  element,
+  territory
+) {
+
+  const x = Number(element.dataset.x);
+
+  const y = Number(element.dataset.y);
+
+  const [rangeX, rangeY] = territory;
+
+  return {
+
+    element,
+
+    image: element.querySelector("img"),
+
+    id: element.dataset.organismId,
+
+    group: element.dataset.group,
+
+    homeX: x,
+
+    homeY: y,
+
+    x,
+
+    y,
+
+    startX: x,
+
+    startY: y,
+
+    targetX: x,
+
+    targetY: y,
+
+    minX: Math.max(11, x - rangeX),
+
+    maxX: Math.min(89, x + rangeX),
+
+    minY: Math.max(42, y - rangeY),
+
+    maxY: Math.min(72, y + rangeY),
+
+    phase: "rest",
+
+    elapsed: 0,
+
+    duration: lathonerthRandom(0.5, 4),
+
+    bodyClock: lathonerthRandom(0, 12),
+
+    hopClock: lathonerthRandom(0, 11),
+
+    lift: 0
+
+  };
+
+}
+
+
+/* ==========================================
+   CHOOSE A NEW DESTINATION
+   ========================================== */
+
+function chooseLathonerthDestination(animal) {
+
+  animal.startX = animal.x;
+
+  animal.startY = animal.y;
+
+  const isMupal = animal.group === "mupal";
+
+  const stepX = isMupal
+    ? lathonerthRandom(2, 4)
+    : lathonerthRandom(3, 6);
+
+  const direction =
+    Math.random() < 0.5 ? -1 : 1;
+
+  animal.targetX = lathonerthClamp(
+
+    animal.x + stepX * direction,
+
+    animal.minX,
+
+    animal.maxX
+
+  );
+
+  // Avoid repeatedly choosing destinations
+  // against the edge of a territory.
+
+  if (
+    Math.abs(animal.targetX - animal.x) < 0.5
+  ) {
+
+    animal.targetX = lathonerthClamp(
+
+      animal.x - stepX * direction,
+
+      animal.minX,
+
+      animal.maxX
+
+    );
+
+  }
+
+  animal.targetY = lathonerthClamp(
+
+    animal.y + lathonerthRandom(-1.5, 1.5),
+
+    animal.minY,
+
+    animal.maxY
+
+  );
+
+  animal.phase = "travel";
+
+  animal.elapsed = 0;
+
+  if (isMupal) {
+
+    animal.duration =
+      lathonerthRandom(0.65, 0.85);
+
+  } else {
+
+    animal.duration =
+      lathonerthRandom(2.5, 4.5);
+
+  }
+
+}
+
+
+/* ==========================================
+   REST BETWEEN MOVEMENTS
+   ========================================== */
+
+function restLathonerthAnimal(animal) {
+
+  animal.phase = "rest";
+
+  animal.elapsed = 0;
+
+  animal.lift = 0;
+
+  animal.duration =
+
+    animal.group === "mupal"
+
+      ? lathonerthRandom(1.2, 3.8)
+
+      : lathonerthRandom(1, 3);
+
+}
+
+
+/* ==========================================
+   UPDATE INDIVIDUAL ANIMAL MOVEMENT
+   ========================================== */
+
+function updateLathonerthAnimal(animal, dt) {
+
+  if (
+    lathonerthFrozenAnimals.has(animal.id)
+  ) return;
+
+
+  animal.elapsed += dt;
+
+  animal.bodyClock += dt;
+
+  animal.hopClock += dt;
+
+  animal.lift = 0;
+
+
+  // RESTING
+
+  if (animal.phase === "rest") {
+
+    if (animal.elapsed >= animal.duration) {
+
+      chooseLathonerthDestination(animal);
+
+    }
+
+  }
+
+
+  // TRAVELING
+
+  else if (animal.phase === "travel") {
+
+    const t = Math.min(
+
+      1,
+
+      animal.elapsed / animal.duration
+
+    );
+
+    const eased = lathonerthEase(t);
+
+    animal.x = animal.startX +
+
+      (animal.targetX - animal.startX) * eased;
+
+    animal.y = animal.startY +
+
+      (animal.targetY - animal.startY) * eased;
+
+
+    // Mupals travel in an airborne arc.
+
+    if (animal.group === "mupal") {
+
+      animal.lift = Math.sin(Math.PI * t) * 0.10;
+
+    }
+
+
+    // Destination reached.
+
+    if (t >= 1) {
+
+      animal.x = animal.targetX;
+
+      animal.y = animal.targetY;
+
+      animal.lift = 0;
+
+      if (animal.group === "mupal") {
+
+        animal.phase = "rebound";
+
+        animal.elapsed = 0;
+
+        animal.duration = 0.30;
+
+      } else {
+
+        restLathonerthAnimal(animal);
+
+      }
+
+    }
+
+  }
+
+
+  // MUPAL LANDING REBOUND
+
+  else if (animal.phase === "rebound") {
+
+    const t = Math.min(
+
+      1,
+
+      animal.elapsed / animal.duration
+
+    );
+
+    animal.lift = Math.sin(Math.PI * t) * 0.045;
+
+    if (t >= 1) {
+
+      restLathonerthAnimal(animal);
+
+    }
+
+  }
+
+
+  // Preserve the existing perspective
+  // and depth-layering system.
+
+  positionLathonerthOrganism(
+
+    animal.element,
+
+    animal.x,
+
+    animal.y
+
+  );
+
+
+  // Apply biological body movement.
+
+  renderLathonerthAnimalBody(animal);
+
+}
+
+
+/* ==========================================
+   BIOLOGICAL BODY ANIMATION
+   ========================================== */
+
+function renderLathonerthAnimalBody(animal) {
+
+  let rotation = 0;
+
+  let lift = animal.lift;
+
+
+  if (animal.group === "mupal") {
+
+    // Original Day 1 wiggle:
+    // +/- 1 degree, three-second cycle.
+
+    rotation = -Math.sin(
+
+      animal.bodyClock * Math.PI * 2 / 3
+
+    );
+
+  }
+
+
+  else if (animal.group === "hoopler") {
+
+    // Original Day 1 sway:
+    // +/- 2 degrees, four-second cycle.
+
+    rotation = -2 * Math.cos(
+
+      animal.bodyClock * Math.PI * 2 / 4
+
+    );
+
+
+    // Original Day 1 occasional hop:
+    // One small hop per eleven-second cycle.
+
+    const cycle =
+
+      (animal.hopClock % 11) / 11;
+
+    if (cycle >= 0.65 && cycle <= 0.75) {
+
+      const hopProgress =
+
+        (cycle - 0.65) / 0.10;
+
+      lift += Math.sin(
+
+        Math.PI * hopProgress
+
+      ) * 0.045;
+
+    }
+
+  }
+
+
+  // Percentage-based translation scales
+  // naturally with the displayed sprite.
+
+  animal.image.style.transform =
+
+    `translateY(${-lift * 100}%) rotate(${rotation}deg)`;
+
+}
+
+
+/* ==========================================
+   MAIN ANIMATION LOOP
+   ========================================== */
+
+function animateLathonerthEcosystem(timestamp) {
+
+  const room = document.getElementById(
+
+    "lathonerthObservationRoom"
+
+  );
+
+  if (!room || room.hidden) {
+
+    stopLathonerthEcosystem();
+
+    return;
+
+  }
+
+
+  // Prevent large movement jumps after
+  // switching browser tabs or inactivity.
+
+  const dt = lathonerthLastFrameTime === null
+
+    ? 0
+
+    : Math.min(
+
+        0.05,
+
+        (timestamp - lathonerthLastFrameTime) / 1000
+
+      );
+
+
+  lathonerthLastFrameTime = timestamp;
+
+
+  lathonerthAnimalMotion.forEach(animal => {
+
+    updateLathonerthAnimal(animal, dt);
+
+  });
+
+
+  lathonerthAnimationFrame =
+
+    requestAnimationFrame(
+
+      animateLathonerthEcosystem
+
+    );
+
+}
+
+
+/* ==========================================
+   START AND STOP THE ECOSYSTEM
+   ========================================== */
+
+function stopLathonerthEcosystem() {
+
+  if (lathonerthAnimationFrame !== null) {
+
+    cancelAnimationFrame(
+
+      lathonerthAnimationFrame
+
+    );
+
+  }
+
+  lathonerthAnimationFrame = null;
+
+  lathonerthLastFrameTime = null;
+
+  lathonerthAnimalMotion.clear();
+
+  lathonerthFrozenAnimals.clear();
+
+}
+
+
+function startLathonerthEcosystem() {
+
+  // Never allow duplicate animation loops.
+
+  stopLathonerthEcosystem();
+
+
+  const investigationId =
+
+    day2ResearchRecord?.lathonerth?.investigationId;
+
+
+  const territories =
+
+    LATHONERTH_MOVEMENT_TERRITORIES[investigationId];
+
+
+  if (!territories) return;
+
+
+  const animals = [
+
+    ...document.querySelectorAll(
+
+      "#lathonerthOrganismLayer " +
+
+      ".lathonerth-organism[data-group='mupal']"
+
+    ),
+
+    ...document.querySelectorAll(
+
+      "#lathonerthOrganismLayer " +
+
+      ".lathonerth-organism[data-group='hoopler']"
+
+    )
+
+  ];
+
+
+  animals.forEach((element, index) => {
+
+    const territory = territories[index];
+
+    if (!territory) return;
+
+    const animal =
+
+      createLathonerthAnimalMotion(
+
+        element,
+
+        territory
+
+      );
+
+    lathonerthAnimalMotion.set(
+
+      animal.id,
+
+      animal
+
+    );
+
+  });
+
+
+  lathonerthAnimationFrame =
+
+    requestAnimationFrame(
+
+      animateLathonerthEcosystem
+
+    );
+
+}
+
+
+/* ==========================================
+   FUTURE INTERACTION CONTROLS
+   ========================================== */
+
+/*
+  These functions will be used in Phase 5
+  for collection and scripted feeding.
+*/
+
+
+function freezeLathonerthAnimal(organismId) {
+
+  lathonerthFrozenAnimals.add(organismId);
+
+}
+
+
+function resumeLathonerthAnimal(organismId) {
+
+  lathonerthFrozenAnimals.delete(organismId);
+
+}
+
+
+function freezeLathonerthEcosystem() {
+
+  lathonerthAnimalMotion.forEach(animal => {
+
+    freezeLathonerthAnimal(animal.id);
+
+  });
+
+}
+
+
+function resumeLathonerthEcosystem() {
+
+  lathonerthFrozenAnimals.clear();
+
+}
 function openLathonerthScreen(screenId) {
 
   if (
@@ -8262,12 +8946,18 @@ function openLathonerthScreen(screenId) {
 
   recordLathonerthRoomVisit(screenId);
 
+  // Stop any previous ecosystem animation.
+
+  stopLathonerthEcosystem();
+
 
   // Prepare the destination research room.
 
   if (screenId === "lathonerthObservationRoom") {
 
     renderLathonerthObservationRoom();
+
+    startLathonerthEcosystem();
 
   }
 
