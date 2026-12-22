@@ -10337,3 +10337,238 @@ button.lathonerth-door-label {
   }
 
 }
+/* ========================================
+   LATHONERTH — PHASE 4A
+   RESEARCH ROOM STATUS DISPLAYS
+   ======================================== */
+
+.lathonerth-door-statuses {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  container-type: inline-size;
+}
+
+.lathonerth-door-status {
+  position: absolute;
+  top: 19.5%;
+  width: 23%;
+  height: 7%;
+  transform: translate(-50%, -50%);
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  color: #9eb8cd;
+  font-size: clamp(7px, 1.45cqw, 14px);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-align: center;
+  white-space: nowrap;
+  text-shadow: 0 0 7px currentColor;
+}
+
+#lathonerthObservationStatus {
+  left: 18.9%;
+}
+
+#lathonerthAnalysisStatus {
+  left: 50%;
+}
+
+#lathonerthModelingStatus {
+  left: 81.2%;
+}
+
+.lathonerth-door-status[data-status="in-progress"] {
+  color: #ffd080;
+}
+
+.lathonerth-door-status[data-status="complete"] {
+  color: #8ef4b6;
+}
+
+
+/* ========================================
+   OBSERVATION & COLLECTION ROOM
+   ======================================== */
+
+#lathonerthObservationWorkspace {
+  width: 100%;
+  max-width: 1400px;
+  min-height: 0;
+  margin: 12px auto;
+  padding: 0;
+  border: none;
+  background: transparent;
+  box-shadow: none;
+}
+
+
+/* Responsive observation window */
+
+.lathonerth-observation-stage {
+  position: relative;
+
+  width: min(100%, calc((100vh - 145px) * 1.775));
+  max-width: 1400px;
+
+  aspect-ratio: 1670 / 941;
+  margin: 0 auto;
+
+  overflow: hidden;
+  border-radius: 12px;
+  background: #071321;
+
+  isolation: isolate;
+  container-type: inline-size;
+}
+
+
+/* Landscape behind the observation frame */
+
+.lathonerth-observation-landscape {
+  position: absolute;
+  left: 0;
+  top: 0;
+
+  width: 100%;
+  height: 77%;
+
+  object-fit: cover;
+  object-position: center bottom;
+
+  z-index: 0;
+  pointer-events: none;
+}
+
+
+/* Organisms inhabit the exterior landscape */
+
+.lathonerth-organism-layer {
+  position: absolute;
+  inset: 0;
+
+  overflow: hidden;
+  z-index: 1;
+  pointer-events: none;
+}
+
+
+/* Position is anchored at the organism's feet */
+
+.lathonerth-organism {
+  position: absolute;
+
+  transform: translate(-50%, -100%);
+  transform-origin: center bottom;
+
+  pointer-events: none;
+}
+
+.lathonerth-organism img {
+  display: block;
+
+  width: 100%;
+  height: auto;
+
+  object-fit: contain;
+  transform-origin: center bottom;
+
+  filter: drop-shadow(
+    0 3px 2px rgba(0, 0, 0, 0.25)
+  );
+
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+
+/* The transparent frame sits in front
+   of the landscape and organisms. */
+
+.lathonerth-observation-frame {
+  position: absolute;
+  inset: 0;
+
+  width: 100%;
+  height: 100%;
+
+  z-index: 2;
+  pointer-events: none;
+}
+
+
+/* Controls positioned over the existing
+   illuminated panels in the artwork. */
+
+.lathonerth-observation-control {
+  position: absolute;
+  top: 80.8%;
+
+  width: 43%;
+  height: 10.8%;
+
+  z-index: 3;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4cqw;
+
+  padding: 0;
+
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+
+  color: #e2f5ff;
+  text-align: center;
+}
+
+.lathonerth-observation-control strong {
+  font-size: clamp(8px, 1.55cqw, 19px);
+  letter-spacing: 0.04em;
+}
+
+.lathonerth-observation-control span {
+  font-size: clamp(7px, 1.25cqw, 15px);
+  color: #9ed9ed;
+}
+
+.lathonerth-observation-control.collector-control {
+  left: 5%;
+}
+
+.lathonerth-observation-control.feeding-control {
+  left: 52%;
+}
+
+.lathonerth-observation-control:disabled {
+  opacity: 1;
+  cursor: default;
+}
+
+.lathonerth-observation-control:not(:disabled):hover {
+  background: rgba(70, 210, 255, 0.12);
+  cursor: pointer;
+}
+
+.lathonerth-observation-control:focus-visible {
+  outline: 2px solid #8eeaff;
+  outline-offset: 2px;
+}
+
+
+/* Preserve the scene proportions on narrow screens. */
+
+@media (max-width: 900px) {
+
+  .lathonerth-observation-stage {
+    width: 100%;
+  }
+
+}
