@@ -10572,3 +10572,18 @@ button.lathonerth-door-label {
   }
 
 }
+/* ========================================
+   LATHONERTH — COMPACT RESEARCH ROOM HEADERS
+   ======================================== */
+
+#lathonerthObservationRoom > .day2-expedition-header,
+#lathonerthAnalysisRoom > .day2-expedition-header,
+#lathonerthModelingRoom > .day2-expedition-header {
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+
+}
