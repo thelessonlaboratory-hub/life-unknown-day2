@@ -8012,7 +8012,7 @@ function getLathonerthOrganismBaseWidth(organismId) {
 
   if (group === "mupal") return 10;
 
-  if (group === "hoopler") return 8;
+  if (group === "hoopler") return 13;
 
   // Creeping plants have wider growth forms.
 
