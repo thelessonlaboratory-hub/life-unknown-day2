@@ -9353,11 +9353,6 @@ function updateCollector() {
     const elbowAngle = Number(elbowControl.value);
 const extension = Number(extensionControl.value);
 
-extensionValue.textContent = extension + " px";
-
-
-
-
     // Approved resting positions
 
     const upperRest = { x: 352, y: 165 };
